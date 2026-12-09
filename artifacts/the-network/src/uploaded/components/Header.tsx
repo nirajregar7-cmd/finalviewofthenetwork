@@ -1,11 +1,11 @@
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, Bell, X, Sparkles, Hash, UserCheck, ChevronRight, SlidersHorizontal, Trophy, CalendarDays, FileText, UsersRound, Send, LayoutDashboard, Plus, LogOut, Brain } from 'lucide-react';
+import { Search, Bell, X, Sparkles, Hash, UserCheck, ChevronRight, SlidersHorizontal, Trophy, CalendarDays, FileText, UsersRound, Send, LayoutDashboard, Plus, LogOut, Brain, ClipboardList } from 'lucide-react';
 import { User, Community, Post, NavTab } from '../types';
 import { SafeAvatar } from './SafeAvatar';
 import NetworkLogo from '../../components/NetworkLogo';
 
-type LauncherDestination = 'compete' | 'workshops' | 'resources' | 'mentors' | 'my-space';
+type LauncherDestination = 'compete' | 'workshops' | 'resources' | 'mentors' | 'my-space' | 'test-series';
 
 const APP_LAUNCHER_ITEMS: {
   id: LauncherDestination;
@@ -32,6 +32,12 @@ const APP_LAUNCHER_ITEMS: {
     icon: FileText,
   },
   {
+    id: 'test-series',
+    title: 'Test Series',
+    description: 'Timed practice tests and previous-year questions',
+    icon: ClipboardList,
+  },
+  {
     id: 'mentors',
     title: 'Guidance & Mentorship',
     description: 'Career advice, internship guidance and learn from seniors',
@@ -49,7 +55,7 @@ const APP_LAUNCHER_SECTIONS: {
   title: string;
   itemIds: LauncherDestination[];
 }[] = [
-  { title: 'Explore', itemIds: ['compete', 'workshops', 'resources'] },
+  { title: 'Explore', itemIds: ['compete', 'workshops', 'resources', 'test-series'] },
   { title: 'Support', itemIds: ['mentors'] },
   { title: 'Your Network', itemIds: ['my-space'] },
 ];

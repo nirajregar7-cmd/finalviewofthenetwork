@@ -3093,7 +3093,7 @@ export const App: React.FC<UploadedAppProps> = ({
   };
 
   const handleLauncherNavigation = (
-    destination: 'compete' | 'workshops' | 'resources' | 'mentors' | 'my-space',
+    destination: 'compete' | 'workshops' | 'resources' | 'mentors' | 'my-space' | 'test-series',
   ) => {
     const destinationTabs = {
       compete: 'compete',
@@ -3101,6 +3101,7 @@ export const App: React.FC<UploadedAppProps> = ({
       resources: 'resources',
       mentors: 'mentors',
       'my-space': 'my-space',
+      'test-series': 'test-series',
     } as const;
     handleSelectTab(destinationTabs[destination]);
   };
