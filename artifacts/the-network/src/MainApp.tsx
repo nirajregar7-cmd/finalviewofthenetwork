@@ -70,6 +70,9 @@ import {
 
 const loadUploadedNetworkApp = () => import('./uploaded/App');
 const UploadedNetworkApp = React.lazy(loadUploadedNetworkApp);
+const PublicTestSeriesView = React.lazy(() =>
+  import('./uploaded/components/TestSeriesView').then((module) => ({ default: module.TestSeriesView })),
+);
 
 type ThemeName = 'light' | 'dark' | 'ocean' | 'forest' | 'sunset' | 'midnight';
 
@@ -228,7 +231,9 @@ export default function App() {
   });
   const darkMode = THEMES[theme].isDark;
 
-  const [activeView, setActiveView] = useState<string>('feed');
+  const [activeView, setActiveView] = useState<string>(() =>
+    new URLSearchParams(window.location.search).get('view') === 'test-series' ? 'test-series' : 'feed',
+  );
   const [slideDir, setSlideDir] = useState<'left' | 'right' | null>(null);
   const [slideKey, setSlideKey] = useState(0);
   const prevViewRef = useRef<string>('feed');
@@ -404,6 +409,9 @@ export default function App() {
     }
     if (view) {
       navigateToView(view);
+      if (view === 'test-series') {
+        setPushNavigationRequest({ view, requestId: Date.now() });
+      }
       if (userId && view === 'messages') setPreSelectedMsgUserId(userId);
       // Clean URL without reload
       window.history.replaceState({}, '', window.location.pathname);
@@ -577,10 +585,14 @@ export default function App() {
     !user.aboutMe && user.interests.length === 0 && user.skills.length === 0 && user.lookingFor.length === 0;
 
   const handleLogin = (user: UserProfile) => {
+    const returnToTestSeries = activeView === 'test-series' || pushNavigationRequest?.view === 'test-series';
     void loadUploadedNetworkApp().catch(() => {});
     localStorage.setItem('network_uid', user.id);
     setHasSavedSession(true);
     setCurrentUser(user);
+    if (returnToTestSeries) {
+      setPushNavigationRequest({ view: 'test-series', requestId: Date.now() });
+    }
     setAllUsers(prev => {
       if (prev.some(u => u.id === user.id)) {
         return prev.map(u => u.id === user.id ? user : u);
@@ -609,7 +621,7 @@ export default function App() {
     if (isNewUser(user)) {
       setShowOnboarding(true);
     } else {
-      setActiveView(pendingCommunityId ? 'communities' : 'feed');
+      setActiveView(pendingCommunityId ? 'communities' : returnToTestSeries ? 'test-series' : 'feed');
     }
   };
 
@@ -1147,6 +1159,24 @@ export default function App() {
 
   const [totalUnreadMessages, setTotalUnreadMessages] = useState(0);
 
+  if (!currentUser && activeView === 'test-series') {
+    return (
+      <>
+        <React.Suspense fallback={<NetworkLoadingScreen />}>
+          <PublicTestSeriesView
+            onSignIn={() => {
+              setPushNavigationRequest({ view: 'test-series', requestId: Date.now() });
+              setAuthInitialMode('login');
+              setActiveView('feed');
+              setShowLanding(false);
+            }}
+          />
+        </React.Suspense>
+        <InstallPrompt darkMode={false} />
+      </>
+    );
+  }
+
   if (isLoading || !sessionRestored) {
     return <NetworkLoadingScreen />;
   }
@@ -1158,6 +1188,7 @@ export default function App() {
           <LandingPage
             onJoin={() => { setAuthInitialMode('register'); setShowLanding(false); }}
             onLogin={() => { setAuthInitialMode('login'); setShowLanding(false); }}
+            onTestSeries={() => setActiveView('test-series')}
           />
           <InstallPrompt darkMode={false} />
         </>
@@ -1169,7 +1200,10 @@ export default function App() {
           onLogin={handleLogin}
           darkMode={darkMode}
           initialMode={authInitialMode}
-          onBackToLanding={() => setShowLanding(true)}
+          onBackToLanding={() => {
+            if (activeView === 'test-series') setActiveView('feed');
+            setShowLanding(true);
+          }}
         />
         <InstallPrompt darkMode={darkMode} />
       </>

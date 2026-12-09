@@ -2,6 +2,7 @@ export type NavTab =
   | 'home'
   | 'communities'
   | 'quizzes'
+  | 'test-series'
   | 'anonymous'
   | 'connect'
   | 'compete'

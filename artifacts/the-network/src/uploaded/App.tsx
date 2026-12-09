@@ -19,6 +19,7 @@ import { CommunityDetailView } from './components/CommunityDetailView';
 import { ConnectView } from './components/ConnectView';
 import CompeteView from './components/CompeteView';
 import { ExamCompeteView } from './components/ExamCompeteView';
+import { TestSeriesView } from './components/TestSeriesView';
 import { LearnView } from './components/LearnView';
 import { MySpaceView } from './components/MySpaceView';
 import { ChatsView } from './components/ChatsView';
@@ -98,6 +99,7 @@ export function getInitialUploadedTab(pathname: string, search: string): NavTab 
   if (initialView === 'messages' || initialGroupId) return 'chats';
   if (initialView === 'communities') return 'communities';
   if (initialView === 'compete') return 'compete';
+  if (initialView === 'test-series') return 'test-series';
   if (initialView === 'workshops') return 'workshops';
   if (hasCommunityPath || initialCommunityId) return 'communities';
   return 'home';
@@ -3808,6 +3810,8 @@ export const App: React.FC<UploadedAppProps> = ({
               onStartDirectChat={handleStartDirectChat}
               onUpdateCurrentUserProfile={handleUpdateCurrentUserProfile}
             />
+          ) : activeTab === 'test-series' ? (
+            <TestSeriesView currentUser={currentUser} />
           ) : activeTab === 'compete' ? (
             examFocusedStudent ? (
               <ExamCompeteView
