@@ -57,6 +57,12 @@ import {
   getPreviousDailyQuizDate,
   isDailyQuizAttendanceMilestone,
 } from './daily-community-quiz-window.js';
+import {
+  normalizeAptitudeAnswer,
+  scoreAptitudeAnswers,
+  type AptitudeAnswer,
+} from './aptitude-scoring.js';
+import { buildJeeMainSubjectTests } from './jee-main-subject-tests.js';
 import { getPublicAppBaseUrl } from './runtime-config.js';
 import {
   buildPostEngagementById,
@@ -205,7 +211,7 @@ const GATE_GENERAL_APTITUDE_QUESTIONS = [
 ];
 
 function publicAptitudeQuestions(questions: any[]) {
-  return questions.map(({ answerIndex: _answerIndex, ...question }) => question);
+  return questions.map(({ answerIndex: _answerIndex, answerValue: _answerValue, ...question }) => question);
 }
 
 async function ensureAptitudeCommunity() {
@@ -243,6 +249,22 @@ async function ensureAptitudeExam() {
     sourceNote: GATE_GENERAL_APTITUDE_SOURCE,
   }).returning();
   return inserted[0];
+}
+
+async function ensureJeeMainTestSeries() {
+  await db.insert(aptitudeExams)
+    .values(JEE_MAIN_TESTS)
+    .onConflictDoUpdate({
+      target: aptitudeExams.slug,
+      set: {
+        title: sql`excluded.title`,
+        description: sql`excluded.description`,
+        durationSeconds: sql`excluded.duration_seconds`,
+        maxMarks: sql`excluded.max_marks`,
+        questions: sql`excluded.questions`,
+        sourceNote: sql`excluded.source_note`,
+      },
+    });
 }
 
 type DevpostHackathon = {
@@ -1187,6 +1209,34 @@ const FIND_PEOPLE_EMOJI: Record<string, string> = {
 };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const JEE_MAIN_MATH_TESTS = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'jee-main-math-tests.json'), 'utf8'),
+) as AptitudeTestSeed[];
+const JEE_MAIN_PHYSICS_QUESTIONS = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'jee-main-physics-question-bank.json'), 'utf8'),
+);
+const JEE_MAIN_CHEMISTRY_QUESTIONS = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'jee-main-chemistry-question-bank.json'), 'utf8'),
+);
+const JEE_MAIN_PHYSICS_TESTS = buildJeeMainSubjectTests({
+  slugPrefix: 'jee-main-physics-pyq',
+  titlePrefix: 'JEE Main Physics PYQ Test',
+  subjectName: 'Physics',
+  sourceNote: 'Top 500 PYQs of JEE Main (Physics), MathonGo. User-supplied PDF; original page crops are shown.',
+  questions: JEE_MAIN_PHYSICS_QUESTIONS,
+});
+const JEE_MAIN_CHEMISTRY_TESTS = buildJeeMainSubjectTests({
+  slugPrefix: 'jee-main-chemistry-photochemistry',
+  titlePrefix: 'JEE Main Chemistry · Photochemistry Test',
+  subjectName: 'Chemistry · Photochemistry',
+  sourceNote: 'Photochemistry.pdf (user-supplied theory notes); original practice questions generated from its material.',
+  questions: JEE_MAIN_CHEMISTRY_QUESTIONS,
+});
+const JEE_MAIN_TESTS = [
+  ...JEE_MAIN_MATH_TESTS,
+  ...JEE_MAIN_PHYSICS_TESTS,
+  ...JEE_MAIN_CHEMISTRY_TESTS,
+];
 
 const app = express();
 app.use(cors({
@@ -1318,6 +1368,8 @@ app.use((req, res, next) => {
 
   const path = req.path;
   const isPublic = publicApiRoutes.has(`${req.method} ${path}`) ||
+    (req.method === 'GET' && /^\/api\/aptitude\/images\/small\/jee-math-[a-z0-9-]+\.jpg$/.test(path)) ||
+    (req.method === 'GET' && /^\/api\/aptitude\/images\/physics\/physics-q\d{3}\.jpg$/.test(path)) ||
     (req.method === 'GET' && /^\/api\/seo\/(?:college|community)\/[^/]+$/.test(path)) ||
     (req.method === 'GET' && /^\/api\/users\/[^/]+\/avatar$/.test(path));
   if (isPublic) return next();
@@ -4661,8 +4713,40 @@ type AptitudeQuestion = {
   id: string;
   prompt: string;
   options: string[];
-  answerIndex: number;
+  questionType?: 'multiple_choice' | 'numeric';
+  answerIndex?: number;
+  answerValue?: number;
+  tolerance?: number;
+  marksCorrect?: number;
+  marksWrong?: number;
+  choiceLabels?: string[];
+  imageUrl?: string;
+  textLayout?: {
+    width: number;
+    height: number;
+    items: Array<{
+      text: string;
+      x: number;
+      top: number;
+      fontSize: number;
+      width: number;
+      fontFamily: string;
+      bold?: boolean;
+    }>;
+  };
   source: string;
+  explanation?: string;
+};
+
+type AptitudeTestSeed = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  durationSeconds: number;
+  maxMarks: number;
+  questions: AptitudeQuestion[];
+  sourceNote: string;
 };
 
 type QuizLearningCommunitySpec = {
@@ -5445,9 +5529,69 @@ function serializeAptitudeAttempt(attempt: any, exam: any) {
   };
 }
 
+function normalizeAptitudeAnswers(questions: AptitudeQuestion[], answers: Record<string, unknown>) {
+  const questionsById = new Map(questions.map(question => [question.id, question]));
+  const safeAnswers: Record<string, AptitudeAnswer> = {};
+  for (const [questionId, value] of Object.entries(answers)) {
+    const question = questionsById.get(questionId);
+    if (!question) return { error: `Unknown question: ${questionId}` };
+    const normalized = normalizeAptitudeAnswer(question, value);
+    if (!normalized.valid) return { error: `Invalid answer for question ${questionId}` };
+    safeAnswers[questionId] = normalized.value;
+  }
+  return { answers: safeAnswers };
+}
+
+app.use('/api/aptitude/images', express.static(path.resolve(__dirname, 'public/jee-main-maths'), {
+  dotfiles: 'deny',
+  fallthrough: false,
+  immutable: true,
+  maxAge: '365d',
+}));
+
+app.get('/api/aptitude/exams', async (_req, res) => {
+  try {
+    const rows = await db.select().from(aptitudeExams).orderBy(aptitudeExams.title);
+    const currentJeeTestSlugs = new Set(JEE_MAIN_TESTS.map(exam => exam.slug));
+    const managedJeeTestPrefixes = [
+      'jee-main-maths-pyq-',
+      'jee-main-physics-pyq-',
+      'jee-main-chemistry-photochemistry-',
+    ];
+    const exams = rows
+      .filter(exam => !managedJeeTestPrefixes.some(prefix => exam.slug.startsWith(prefix)) || currentJeeTestSlugs.has(exam.slug))
+      .filter(exam => Array.isArray(exam.questions) && exam.questions.length > 0)
+      .map(exam => ({
+        slug: exam.slug,
+        title: exam.title,
+        subject: exam.slug.startsWith('jee-main-maths-pyq-')
+          ? 'Mathematics'
+          : exam.slug.startsWith('jee-main-physics-pyq-')
+            ? 'Physics'
+            : exam.slug.startsWith('jee-main-chemistry-photochemistry-')
+              ? 'Chemistry'
+              : undefined,
+        description: exam.description,
+        durationSeconds: exam.durationSeconds,
+        maxMarks: exam.maxMarks,
+        sourceNote: exam.sourceNote,
+        questionCount: Array.isArray(exam.questions) ? exam.questions.length : 0,
+      }));
+    return res.json({ exams });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 app.get('/api/aptitude/exam', async (req, res) => {
   try {
-    const exam = await ensureAptitudeExam();
+    const slug = typeof req.query.slug === 'string' ? req.query.slug : '';
+    const exam = slug
+      ? (await db.select().from(aptitudeExams).where(eq(aptitudeExams.slug, slug)).limit(1))[0]
+      : await ensureAptitudeExam();
+    if (!exam || !Array.isArray(exam.questions) || exam.questions.length === 0) {
+      return res.status(404).json({ error: 'Timed test not found.' });
+    }
     const leaderboard = await getAptitudeLeaderboard(exam.id);
     const userId = typeof req.query.userId === 'string' ? req.query.userId : '';
     let activeAttempt = null;
@@ -5474,6 +5618,7 @@ app.get('/api/aptitude/exam', async (req, res) => {
     return res.json({
       exam: {
         id: exam.id,
+        slug: exam.slug,
         title: exam.title,
         description: exam.description,
         durationSeconds: exam.durationSeconds,
@@ -5492,11 +5637,16 @@ app.get('/api/aptitude/exam', async (req, res) => {
 
 app.post('/api/aptitude/exam/start', async (req, res) => {
   try {
-    const { userId } = req.body as { userId?: string };
+    const { userId, slug } = req.body as { userId?: string; slug?: string };
     if (!userId) return res.status(400).json({ error: 'userId is required' });
     const user = await db.select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
     if (!user.length) return res.status(404).json({ error: 'Student not found' });
-    const exam = await ensureAptitudeExam();
+    const exam = slug
+      ? (await db.select().from(aptitudeExams).where(eq(aptitudeExams.slug, slug)).limit(1))[0]
+      : await ensureAptitudeExam();
+    if (!exam || !Array.isArray(exam.questions) || exam.questions.length === 0) {
+      return res.status(404).json({ error: 'Timed test not found.' });
+    }
     const existing = await db.select().from(aptitudeAttempts)
       .where(and(eq(aptitudeAttempts.examId, exam.id), eq(aptitudeAttempts.userId, userId), eq(aptitudeAttempts.status, 'in_progress')))
       .orderBy(desc(aptitudeAttempts.startedAt))
@@ -5525,7 +5675,7 @@ app.post('/api/aptitude/exam/start', async (req, res) => {
 app.put('/api/aptitude/exam/:attemptId/answers', async (req, res) => {
   try {
     const { userId, answers } = req.body as { userId?: string; answers?: Record<string, unknown> };
-    if (!userId || !answers || typeof answers !== 'object') {
+    if (!userId || !answers || typeof answers !== 'object' || Array.isArray(answers)) {
       return res.status(400).json({ error: 'userId and answers are required' });
     }
     const found = await db.select().from(aptitudeAttempts).where(eq(aptitudeAttempts.id, req.params.attemptId)).limit(1);
@@ -5535,13 +5685,14 @@ app.put('/api/aptitude/exam/:attemptId/answers', async (req, res) => {
     if (Date.now() >= new Date(attempt.expiresAt).getTime()) {
       return res.status(409).json({ error: 'Time is up. Submit the attempt to see your score.' });
     }
-    const exam = await db.select().from(aptitudeExams).where(eq(aptitudeExams.id, attempt.examId)).limit(1);
-    const allowedIds = new Set(((exam[0]?.questions || []) as AptitudeQuestion[]).map(question => question.id));
-    const safeAnswers = Object.fromEntries(Object.entries(answers).filter(([id, value]) =>
-      allowedIds.has(id) && (value === null || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 3)),
-    ));
-    await db.update(aptitudeAttempts).set({ answers: safeAnswers }).where(eq(aptitudeAttempts.id, attempt.id));
-    return res.json({ ok: true, answers: safeAnswers });
+    const examRows = await db.select().from(aptitudeExams).where(eq(aptitudeExams.id, attempt.examId)).limit(1);
+    const exam = examRows[0];
+    if (!exam) return res.status(404).json({ error: 'Exam not found' });
+    const questions = (exam.questions || []) as AptitudeQuestion[];
+    const normalized = normalizeAptitudeAnswers(questions, answers);
+    if ('error' in normalized) return res.status(400).json({ error: normalized.error });
+    await db.update(aptitudeAttempts).set({ answers: normalized.answers }).where(eq(aptitudeAttempts.id, attempt.id));
+    return res.json({ ok: true, answers: normalized.answers });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
@@ -5550,7 +5701,7 @@ app.put('/api/aptitude/exam/:attemptId/answers', async (req, res) => {
 app.post('/api/aptitude/exam/submit', async (req, res) => {
   try {
     const { attemptId, userId, answers } = req.body as { attemptId?: string; userId?: string; answers?: Record<string, unknown> };
-    if (!attemptId || !userId || !answers || typeof answers !== 'object') {
+    if (!attemptId || !userId || !answers || typeof answers !== 'object' || Array.isArray(answers)) {
       return res.status(400).json({ error: 'attemptId, userId and answers are required' });
     }
     const found = await db.select().from(aptitudeAttempts).where(eq(aptitudeAttempts.id, attemptId)).limit(1);
@@ -5561,12 +5712,10 @@ app.post('/api/aptitude/exam/submit', async (req, res) => {
     const exam = examRows[0];
     if (!exam) return res.status(404).json({ error: 'Exam not found' });
     const questions = (exam.questions || []) as AptitudeQuestion[];
-    const safeAnswers = Object.fromEntries(Object.entries(answers).filter(([id, value]) =>
-      questions.some(question => question.id === id) &&
-      (value === null || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 3)),
-    ));
-    const score = questions.reduce((total, question) =>
-      total + (safeAnswers[question.id] === question.answerIndex ? 1 : 0), 0);
+    const normalized = normalizeAptitudeAnswers(questions, answers);
+    if ('error' in normalized) return res.status(400).json({ error: normalized.error });
+    const safeAnswers = normalized.answers;
+    const { score, correctCount, answeredCount } = scoreAptitudeAnswers(questions, safeAnswers);
     const submittedAt = new Date();
     const expired = submittedAt.getTime() >= new Date(attempt.expiresAt).getTime();
     const updated = await db.update(aptitudeAttempts).set({
@@ -5580,8 +5729,24 @@ app.post('/api/aptitude/exam/submit', async (req, res) => {
     return res.json({
       score,
       maxMarks: exam.maxMarks,
-      correctCount: score,
-      answeredCount: Object.values(safeAnswers).filter(value => value !== null).length,
+      correctCount,
+      answeredCount,
+      review: questions.map(question => ({
+        id: question.id,
+        prompt: question.prompt,
+        options: question.options,
+        questionType: question.questionType || 'multiple_choice',
+        imageUrl: question.imageUrl,
+        choiceLabels: question.choiceLabels,
+        textLayout: question.textLayout,
+        selectedIndex: typeof safeAnswers[question.id] === 'number' ? safeAnswers[question.id] : null,
+        selectedValue: typeof safeAnswers[question.id] === 'string' ? safeAnswers[question.id] : null,
+        correctIndex: question.answerIndex ?? null,
+        correctValue: question.answerValue ?? null,
+        tolerance: question.tolerance ?? 0,
+        source: question.source,
+        explanation: question.explanation || '',
+      })),
       submittedAt: submittedAt.toISOString(),
       expired,
       leaderboard,
@@ -11505,7 +11670,8 @@ await pool.query(`
 `).then(async () => {
   await ensureAptitudeCommunity();
   await ensureAptitudeExam();
-  console.log('[Seed] Aptitude community and GATE General Aptitude exam checked');
+  await ensureJeeMainTestSeries();
+  console.log('[Seed] Aptitude exams and JEE Main subject test series checked');
 }).catch((err: any) => console.error('[startup migration]', err.message));
 
 // Don't call app.listen() on Vercel or Firebase — they use the exported handler instead

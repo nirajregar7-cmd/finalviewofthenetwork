@@ -15,6 +15,7 @@ import { InstallAppButton } from '../uploaded/components/InstallAppButton';
 interface LandingPageProps {
   onJoin: () => void;
   onLogin: () => void;
+  onTestSeries: () => void;
 }
 
 /* ─── Data ────────────────────────────────────────────────── */
@@ -1071,7 +1072,7 @@ function PartnerSchools({
 }
 
 /* ─── Main LandingPage Component ─────────────────────────── */
-export default function LandingPage({ onJoin, onLogin }: LandingPageProps) {
+export default function LandingPage({ onJoin, onLogin, onTestSeries }: LandingPageProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
@@ -1143,6 +1144,10 @@ export default function LandingPage({ onJoin, onLogin }: LandingPageProps) {
 
           {/* CTAs */}
           <div className="hidden md:flex items-center gap-2">
+            <button onClick={onTestSeries}
+              className="px-4 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50 rounded-lg transition-all">
+              Test Series
+            </button>
             <button onClick={onLogin}
               className="px-4 py-2 text-sm font-bold text-gray-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all">
               Log in
@@ -1180,6 +1185,7 @@ export default function LandingPage({ onJoin, onLogin }: LandingPageProps) {
               </button>
             ))}
             <div className="pt-2 space-y-2">
+              <button onClick={() => { onTestSeries(); setMobileMenuOpen(false); }} className="block w-full text-center py-3 text-sm font-bold text-indigo-700 border border-indigo-200 rounded-xl active:scale-95 transition-all">Browse Test Series</button>
               <button onClick={onLogin} className="block w-full text-center py-3 text-sm font-bold text-gray-700 border border-gray-200 rounded-xl active:scale-95 transition-all">Log in</button>
               <button onClick={onJoin} className="block w-full text-center py-3.5 text-sm font-bold text-white rounded-xl active:scale-95 transition-all"
                 style={{ background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' }}>Join The Network →</button>
@@ -1239,6 +1245,11 @@ export default function LandingPage({ onJoin, onLogin }: LandingPageProps) {
                 <button onClick={() => scrollTo('communities')}
                   className="flex items-center justify-center gap-2 min-h-[52px] px-7 py-3 sm:py-4 text-[13px] sm:text-sm font-bold text-gray-800 bg-white/90 rounded-2xl border border-indigo-100 hover:border-indigo-300 hover:shadow-lg active:scale-95 transition-all">
                   Explore Communities
+                </button>
+                <button onClick={onTestSeries}
+                  className="flex items-center justify-center gap-2 min-h-[52px] px-7 py-3 sm:py-4 text-[13px] sm:text-sm font-bold text-indigo-700 bg-white/90 rounded-2xl border border-indigo-200 hover:border-indigo-400 hover:shadow-lg active:scale-95 transition-all">
+                  <BookOpenIcon className="h-4 w-4" />
+                  Browse Test Series
                 </button>
                 <InstallAppButton
                   id="landing-install-app-button"

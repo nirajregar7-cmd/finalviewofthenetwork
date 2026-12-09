@@ -1,0 +1,816 @@
+[
+  {
+    "id": "photochem-q001",
+    "prompt": "What does photochemistry study?",
+    "options": ["How light interacts with matter and can cause physical or chemical change", "How heat changes the speed of sound", "How electric current produces magnetic fields", "How pressure changes the volume of a gas"],
+    "questionType": "multiple_choice",
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Photochemistry concerns changes initiated by the interaction of electromagnetic radiation with matter."
+  },
+  {
+    "id": "photochem-q002",
+    "prompt": "Which event defines the start of a primary photochemical process?",
+    "options": ["A molecule absorbs a photon and becomes excited", "An excited molecule emits heat", "Two ground-state molecules collide", "A product absorbs a sound wave"],
+    "questionType": "multiple_choice",
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Primary processes begin with absorption of radiation by an atom or molecule."
+  },
+  {
+    "id": "photochem-q003",
+    "prompt": "Which is an example of a photochemical process?",
+    "options": ["An excited molecule dissociates", "A molecule emits fluorescence and returns to its ground state", "An excited molecule converts energy to heat without reacting", "A warm object cools in darkness"],
+    "questionType": "multiple_choice",
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Dissociation of an excited species is a photochemical change."
+  },
+  {
+    "id": "photochem-q004",
+    "prompt": "Which event is photophysical rather than a chemical reaction?",
+    "options": ["Fluorescence from an excited molecule", "Photodissociation of a molecule", "Photoisomerization", "Photochemical rearrangement"],
+    "questionType": "multiple_choice",
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Fluorescence is a radiative return to a lower electronic state without forming a new chemical product."
+  },
+  {
+    "id": "photochem-q005",
+    "prompt": "In a photophysical process, non-radiative relaxation ultimately converts some absorbed energy into what?",
+    "options": ["Heat", "A new nucleus", "Electrical charge", "A sound wave only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Non-radiative transitions dissipate excess energy as heat."
+  },
+  {
+    "id": "photochem-q006",
+    "prompt": "The Grotthuss-Draper law says that a photochemical change can be caused only by light that is:",
+    "options": ["Absorbed by the reacting system", "Reflected by the vessel", "Transmitted without interacting", "Emitted by the products"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Only absorbed light is effective in producing a photochemical change."
+  },
+  {
+    "id": "photochem-q007",
+    "prompt": "According to the Stark-Einstein law, one absorbed photon directly activates how many molecules?",
+    "options": ["One", "Two", "One mole", "A number determined by concentration"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The law states that one photon activates one molecule in the primary event."
+  },
+  {
+    "id": "photochem-q008",
+    "prompt": "Which expression gives the energy absorbed by one mole of photons of frequency nu?",
+    "options": ["N_A h nu", "h nu / N_A", "N_A / h nu", "h / (N_A nu)"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "A mole contains N_A photons, each with energy h nu."
+  },
+  {
+    "id": "photochem-q009",
+    "prompt": "For monochromatic light in a fixed medium, Lambert's law relates the rate of intensity decrease to:",
+    "options": ["The incident intensity and path thickness", "Only the solute concentration", "The square of the wavelength", "The number of excited molecules only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Lambert's law describes exponential attenuation with path length for a given absorbing medium."
+  },
+  {
+    "id": "photochem-q010",
+    "prompt": "Beer’s law extends the attenuation relationship by including which quantity?",
+    "options": ["Concentration of the absorbing species", "Mass of the container", "Frequency of collisions", "Temperature of the source only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Beer’s law includes the concentration as well as path length and intensity."
+  },
+  {
+    "id": "photochem-q011",
+    "prompt": "For a solution obeying Beer’s law, which form describes transmitted intensity?",
+    "options": ["I = I0 e^(-epsilon c x)", "I = I0 + epsilon c x", "I = epsilon / (I0 c x)", "I = I0 e^(epsilon + c + x)"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The integrated Beer relationship is exponential in concentration and path length."
+  },
+  {
+    "id": "photochem-q012",
+    "prompt": "In I = I0 e^(-Kx), what does K represent?",
+    "options": ["Absorption coefficient", "Quantum yield", "Photon frequency", "Molar mass"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "K is the absorption coefficient in the integrated Lambert relationship."
+  },
+  {
+    "id": "photochem-q013",
+    "prompt": "In the integrated Beer relationship, epsilon is commonly called the:",
+    "options": ["Molar absorption coefficient", "Quantum efficiency", "Einstein constant", "Fluorescence lifetime"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Epsilon is also known as the molar extinction coefficient."
+  },
+  {
+    "id": "photochem-q014",
+    "prompt": "If concentration increases while path length and absorption coefficient stay fixed, transmitted intensity generally:",
+    "options": ["Decreases", "Increases without limit", "Remains equal to I0", "Changes sign"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "A larger concentration increases absorption and reduces transmitted intensity."
+  },
+  {
+    "id": "photochem-q015",
+    "prompt": "The molar energy carried by photons is proportional to which quantity?",
+    "options": ["1 / wavelength", "Wavelength squared", "Wavelength", "The square root of wavelength"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Photon energy is inversely proportional to wavelength."
+  },
+  {
+    "id": "photochem-q016",
+    "prompt": "Two monochromatic beams have wavelengths lambda and 2 lambda. Which has greater energy per photon?",
+    "options": ["The beam with wavelength lambda", "The beam with wavelength 2 lambda", "Both have equal energy", "Energy cannot depend on wavelength"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "E = hc/lambda, so the shorter wavelength has greater energy."
+  },
+  {
+    "id": "photochem-q017",
+    "prompt": "Using approximately 119.6 kJ mol^-1 per nanometre in the numerator, the energy of one mole of 480 nm photons is closest to:",
+    "options": ["249 kJ mol^-1", "25 kJ mol^-1", "480 kJ mol^-1", "57,400 kJ mol^-1"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "119.6 / 480 is about 0.249 MJ mol^-1, or 249 kJ mol^-1."
+  },
+  {
+    "id": "photochem-q018",
+    "prompt": "If the wavelength of absorbed light is reduced to half, its photon energy becomes:",
+    "options": ["Twice as large", "Half as large", "Four times as large", "Unchanged"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Photon energy varies inversely with wavelength."
+  },
+  {
+    "id": "photochem-q019",
+    "prompt": "Quantum efficiency for a photochemical reaction is defined as:",
+    "options": ["Molecules reacting divided by quanta absorbed", "Quanta emitted divided by path length", "Intensity transmitted divided by concentration", "Reactants consumed divided by wavelength"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Quantum efficiency compares reacting molecules with absorbed light quanta."
+  },
+  {
+    "id": "photochem-q020",
+    "prompt": "A reaction consumes 240 molecules after absorbing 120 photons. Its quantum efficiency is:",
+    "options": ["2", "0.5", "120", "360"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Quantum efficiency is 240 / 120 = 2."
+  },
+  {
+    "id": "photochem-q021",
+    "prompt": "If a photochemical reaction strictly follows one molecule activated per absorbed photon, its quantum efficiency is:",
+    "options": ["1", "0", "Less than 0", "Always greater than 100"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "A one-to-one relationship gives a quantum efficiency of unity."
+  },
+  {
+    "id": "photochem-q022",
+    "prompt": "A measured quantum efficiency much smaller than one can result when:",
+    "options": ["Many excited molecules deactivate without reacting", "Every excited molecule starts a long chain", "More photons are absorbed than incident", "The product emits no heat"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Some excited molecules may return to lower states without undergoing the desired reaction."
+  },
+  {
+    "id": "photochem-q023",
+    "prompt": "Which process can make a photochemical quantum yield far greater than one?",
+    "options": ["A chain reaction", "Immediate fluorescence only", "Reflection of incident light", "Absorption without any reaction"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "A single photo-initiation can trigger many propagation reactions."
+  },
+  {
+    "id": "photochem-q024",
+    "prompt": "The high quantum yield in the photolysis of hydrogen and chlorine is mainly associated with:",
+    "options": ["A chain mechanism", "Only a single-step collision", "Complete reflection of light", "A non-radiative return to the ground state"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The chlorine-hydrogen reaction propagates through a radical chain."
+  },
+  {
+    "id": "photochem-q025",
+    "prompt": "Which sequence is the chain-initiation step in chlorine photolysis?",
+    "options": ["Cl2 + photon -> 2Cl radicals", "Cl radical + Cl radical -> Cl2", "H radical + Cl2 -> HCl + Cl radical", "HCl -> H radical + Cl radical without light"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Absorption of light splits chlorine into radicals and initiates the chain."
+  },
+  {
+    "id": "photochem-q026",
+    "prompt": "In the hydrogen-chlorine chain, which step propagates the chain by regenerating a chlorine radical?",
+    "options": ["H radical + Cl2 -> HCl + Cl radical", "Cl radical + Cl radical -> Cl2", "Cl2 + photon -> 2Cl radicals", "HCl + photon -> H2 + Cl2"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "This propagation step produces HCl and regenerates the chlorine radical."
+  },
+  {
+    "id": "photochem-q027",
+    "prompt": "Which event terminates a chlorine-radical chain?",
+    "options": ["Two chlorine radicals combine to form Cl2", "A chlorine molecule absorbs a photon", "A hydrogen molecule collides with a wall", "A chlorine radical reacts with H2 to form HCl and H"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Combination of radicals removes chain carriers and terminates the chain."
+  },
+  {
+    "id": "photochem-q028",
+    "prompt": "Why can the chlorine-hydrogen photoreaction have a quantum yield as high as 10^4 to 10^6?",
+    "options": ["Each initiation can lead to many exothermic propagation steps", "Each absorbed photon emits millions of photons", "Chlorine is never consumed", "The reaction does not involve radicals"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Low-barrier propagation allows many product molecules to form from one initiation event."
+  },
+  {
+    "id": "photochem-q029",
+    "prompt": "The photochemical reaction of bromine with hydrogen has a low quantum yield in the notes mainly because a propagation step is:",
+    "options": ["Endothermic", "A photon-emission step", "A radical termination step", "Independent of the excited state"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The endothermic propagation step is inefficient, so the chain is short."
+  },
+  {
+    "id": "photochem-q030",
+    "prompt": "The reported quantum yield for hydrogen bromide formation in bromine-hydrogen photolysis is approximately:",
+    "options": ["0.01", "1", "100", "1,000,000"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The notes describe a low value of about 0.01 for this reaction."
+  },
+  {
+    "id": "photochem-q031",
+    "prompt": "A photosensitized reaction occurs when an excited molecule:",
+    "options": ["Transfers energy to another species that then reacts", "Reflects all incident photons", "Always decomposes into atoms", "Stops absorbing radiation permanently"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The sensitizer absorbs light and transfers excitation energy to a second species."
+  },
+  {
+    "id": "photochem-q032",
+    "prompt": "In the mercury-sensitized example, what happens after Hg absorbs a photon?",
+    "options": ["Excited Hg transfers energy to H2", "Hg immediately becomes chlorine", "H2 emits light before being excited", "The photon is converted into a proton"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Excited mercury transfers energy to hydrogen, which can then dissociate."
+  },
+  {
+    "id": "photochem-q033",
+    "prompt": "Which molecule acts as the natural photosensitizer in the photosynthesis example?",
+    "options": ["Chlorophyll", "Luciferin", "Hydrogen chloride", "Phosphorus oxide"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Chlorophyll absorbs light and participates in the sensitized photosynthesis sequence."
+  },
+  {
+    "id": "photochem-q034",
+    "prompt": "In the chlorine-sensitized ozone example, the overall conversion described is:",
+    "options": ["Ozone to oxygen", "Oxygen to ozone only", "Water to hydrogen", "Carbon dioxide to chlorine"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Excited chlorine helps initiate steps that convert ozone into oxygen."
+  },
+  {
+    "id": "photochem-q035",
+    "prompt": "What is the role of a photosensitizer in a reaction?",
+    "options": ["It enables another species to react after energy transfer", "It supplies the final product atoms in every case", "It prevents the absorbing species from becoming excited", "It converts all light into sound"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "A sensitizer absorbs radiation and transfers excitation energy to a reactant."
+  },
+  {
+    "id": "photochem-q036",
+    "prompt": "Luminescence is best described as:",
+    "options": ["Light emission produced by a process other than heating", "Any light emitted by a hot solid", "The absorption of all visible light", "The conversion of light into pressure"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Luminescence is often called cold-light emission because it is not caused by heating."
+  },
+  {
+    "id": "photochem-q037",
+    "prompt": "Light emitted during a chemical reaction at ordinary temperature is called:",
+    "options": ["Chemiluminescence", "Fluorescence", "Phosphorescence", "Refraction"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Chemiluminescence is emission of light associated with a chemical reaction."
+  },
+  {
+    "id": "photochem-q038",
+    "prompt": "A material stops glowing almost immediately when its exciting lamp is switched off. This behavior most closely indicates:",
+    "options": ["Fluorescence", "Phosphorescence", "Bioluminescence", "Thermal conduction"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Fluorescence ceases nearly immediately after the source of excitation is removed."
+  },
+  {
+    "id": "photochem-q039",
+    "prompt": "A glow that continues for a noticeable time after excitation is removed is characteristic of:",
+    "options": ["Phosphorescence", "Lambert absorption", "Reflection", "Photoionization only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Phosphorescence persists after the external source is removed."
+  },
+  {
+    "id": "photochem-q040",
+    "prompt": "Which transition is associated with ordinary fluorescence in the Jablonski description?",
+    "options": ["S1 to S0", "T1 to S0", "S0 to T1 by emission", "T1 to S1 by absorption only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Fluorescence is emission from the excited singlet state to the singlet ground state."
+  },
+  {
+    "id": "photochem-q041",
+    "prompt": "Which transition is associated with phosphorescence?",
+    "options": ["T1 to S0", "S1 to S0", "S0 to S1 by emission", "S2 to S1 by absorption"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Phosphorescence involves emission from a triplet excited state to the ground state."
+  },
+  {
+    "id": "photochem-q042",
+    "prompt": "Why is the T1 to S0 emission described as spin-forbidden?",
+    "options": ["The transition changes spin multiplicity", "The molecule has no electronic states", "The photon has zero energy", "The transition requires a change in concentration"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The triplet and singlet states have different spin multiplicities."
+  },
+  {
+    "id": "photochem-q043",
+    "prompt": "Fluorescence emission typically begins on what approximate time scale in the supplied notes?",
+    "options": ["Within about 10^-8 s", "After several hours", "Only after a year", "Only after the sample freezes"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The notes describe fluorescence as nearly instantaneous, within about 10^-8 seconds."
+  },
+  {
+    "id": "photochem-q044",
+    "prompt": "Compared with fluorescence, phosphorescence commonly:",
+    "options": ["Has a time lag and may continue after excitation stops", "Stops before the exciting radiation is absorbed", "Occurs only during a chemical reaction", "Requires no excited state"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Phosphorescence is delayed because emission from the triplet state is less allowed."
+  },
+  {
+    "id": "photochem-q045",
+    "prompt": "According to the notes, phosphorescence is mainly exhibited by:",
+    "options": ["Solids", "Only dilute gases", "Only liquids", "Vacuum with no molecules"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The supplied comparison describes phosphorescence as mainly exhibited by solids."
+  },
+  {
+    "id": "photochem-q046",
+    "prompt": "Fluorescence can be stimulated in which phases, according to the supplied comparison?",
+    "options": ["Gases, liquids, and solids", "Solids only", "Gases only", "Liquids only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The notes list fluorescence in gases, liquids, and solids."
+  },
+  {
+    "id": "photochem-q047",
+    "prompt": "In a singlet state, paired electrons have:",
+    "options": ["Opposite spins", "Parallel spins in separate orbitals", "No spin", "Only nuclear spin"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The singlet ground state is described as having paired electrons with opposite spins."
+  },
+  {
+    "id": "photochem-q048",
+    "prompt": "A triplet excited state is characterized in the notes by electrons with:",
+    "options": ["Parallel spins in different orbitals", "Opposite spins in the same orbital", "No angular momentum", "Only one occupied orbital in every case"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The triplet state has parallel electron spins in different orbitals."
+  },
+  {
+    "id": "photochem-q049",
+    "prompt": "Internal conversion most commonly describes a non-radiative transition between:",
+    "options": ["Singlet excited states of different energies", "A molecule and a photon source", "Two different chemical products", "A triplet state and a nucleus"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Internal conversion can bring higher excited singlet states down to S1 without light emission."
+  },
+  {
+    "id": "photochem-q050",
+    "prompt": "The transition from S2 to S1 through internal conversion is generally:",
+    "options": ["Non-radiative", "A fluorescence emission", "A phosphorescence emission", "A chemical chain termination"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Internal conversion dissipates energy without emitting a photon."
+  },
+  {
+    "id": "photochem-q051",
+    "prompt": "Intersystem crossing (ISC) in the Jablonski diagram is a transition from:",
+    "options": ["S1 to T1", "S1 to S0 by fluorescence", "T1 to S0 by phosphorescence", "S0 to S1 by absorption"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "ISC changes the state from singlet to triplet character."
+  },
+  {
+    "id": "photochem-q052",
+    "prompt": "Which Jablonski pathway releases excitation energy as heat rather than light?",
+    "options": ["A non-radiative relaxation pathway", "Fluorescence", "Phosphorescence", "Photon absorption"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Non-radiative transitions convert excess electronic energy into heat."
+  },
+  {
+    "id": "photochem-q053",
+    "prompt": "Why can a molecule in a triplet state have more opportunity to react than one in S1?",
+    "options": ["The triplet state may return to the ground state more slowly", "The triplet state contains no energy", "S1 cannot absorb light", "Triplet states always emit immediately"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The slower return from the triplet state gives chemical reaction more time to occur."
+  },
+  {
+    "id": "photochem-q054",
+    "prompt": "Which statement correctly compares fluorescence and phosphorescence?",
+    "options": ["Fluorescence is prompt; phosphorescence is delayed", "Fluorescence is always delayed; phosphorescence is always prompt", "Both require a chemical reaction at room temperature", "Neither involves electronic excited states"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The key distinction is prompt singlet emission versus delayed triplet emission."
+  },
+  {
+    "id": "photochem-q055",
+    "prompt": "Which event returns an excited singlet molecule to S0 by emitting light?",
+    "options": ["Fluorescence", "Internal conversion", "Intersystem crossing", "Chain initiation"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Fluorescence is radiative emission from S1 to S0."
+  },
+  {
+    "id": "photochem-q056",
+    "prompt": "In the Jablonski picture, which state is the singlet ground state?",
+    "options": ["S0", "S1", "T1", "S2"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "S0 denotes the singlet ground state."
+  },
+  {
+    "id": "photochem-q057",
+    "prompt": "In the Jablonski picture, which state is the lowest excited triplet state?",
+    "options": ["T1", "S0", "S1", "S2"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "T1 denotes the lowest excited triplet state."
+  },
+  {
+    "id": "photochem-q058",
+    "prompt": "Which of the following is not a radiative emission process?",
+    "options": ["Internal conversion", "Fluorescence", "Phosphorescence", "Chemiluminescence"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Internal conversion is non-radiative."
+  },
+  {
+    "id": "photochem-q059",
+    "prompt": "A molecule absorbs light, loses some energy as heat, then emits from S1 to S0. The emitted process is:",
+    "options": ["Fluorescence", "Phosphorescence", "Photosensitization", "Chain propagation"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "After non-radiative relaxation, S1 to S0 emission is fluorescence."
+  },
+  {
+    "id": "photochem-q060",
+    "prompt": "An excited molecule crosses from S1 to T1 without emitting a photon. This is:",
+    "options": ["Intersystem crossing", "Fluorescence", "Chemiluminescence", "Beer absorption"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "ISC is a non-radiative transition between states of different spin multiplicity."
+  },
+  {
+    "id": "photochem-q061",
+    "prompt": "Chemiluminescence differs from photoluminescence because the emitted light is associated with:",
+    "options": ["A chemical reaction producing an excited species", "Only reflection from a mirror", "Heating a material until it glows", "A change in pressure without reaction"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Chemiluminescence is generated by chemical reaction rather than direct optical excitation."
+  },
+  {
+    "id": "photochem-q062",
+    "prompt": "In the scheme A -> B* -> B + h nu, which species emits the photon?",
+    "options": ["The excited product B*", "Ground-state A", "The catalyst only", "The solvent molecule in every case"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The excited product releases energy as it returns to a lower-energy state."
+  },
+  {
+    "id": "photochem-q063",
+    "prompt": "For chemiluminescence to be visible to a human observer, the emitted wavelength should fall in the:",
+    "options": ["Visible region", "Radio region", "Microwave region", "Far infrared only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Visible emission is required for the light to be seen by the eye."
+  },
+  {
+    "id": "photochem-q064",
+    "prompt": "The chemiluminescence quantum efficiency in the supplied notes is defined as:",
+    "options": ["Photons emitted divided by reactant molecules consumed", "Reactant molecules consumed divided by path length", "Photons absorbed divided by solvent molecules", "Intensity transmitted divided by incident intensity"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "This definition counts emitted photons per consumed reactant molecule."
+  },
+  {
+    "id": "photochem-q065",
+    "prompt": "If a chemiluminescent reaction emits 30 photons while consuming 100 reactant molecules, its quantum efficiency is:",
+    "options": ["0.3", "3", "70", "130"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The ratio is 30 / 100 = 0.3."
+  },
+  {
+    "id": "photochem-q066",
+    "prompt": "The natural glow of a firefly is an example of:",
+    "options": ["Bioluminescence", "Lambert absorption", "Phosphorescence only", "Photoelectric emission"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Bioluminescence is light emission from a chemical process in a living organism."
+  },
+  {
+    "id": "photochem-q067",
+    "prompt": "In the firefly example, luciferin is oxidized in the presence of:",
+    "options": ["Luciferase and oxygen", "Chlorophyll and nitrogen", "Mercury and hydrogen", "Bromine and water"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The notes describe luciferin oxidation by oxygen with the enzyme luciferase."
+  },
+  {
+    "id": "photochem-q068",
+    "prompt": "Bioluminescence can be described as:",
+    "options": ["Chemiluminescence occurring in a biological system", "Fluorescence from every mineral", "Heating of a living body until it glows", "Absorption of light by chlorophyll only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "It is chemiluminescence produced within a living organism."
+  },
+  {
+    "id": "photochem-q069",
+    "prompt": "The faint glow associated with oxidation of phosphorus in air is discussed as an example of:",
+    "options": ["Chemiluminescence", "Intersystem crossing", "Beer absorption", "Ordinary incandescence only"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The reaction can form excited products that emit light."
+  },
+  {
+    "id": "photochem-q070",
+    "prompt": "An exothermic reaction can produce chemiluminescence when:",
+    "options": ["A product is formed in an electronically excited state", "All energy becomes translational motion only", "No chemical products are formed", "The reactants reflect the incident light"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "An excited product can emit light while relaxing to a lower-energy state."
+  },
+  {
+    "id": "photochem-q071",
+    "prompt": "Which pair is correctly matched?",
+    "options": ["Fluorescence — prompt S1 to S0 emission", "Phosphorescence — prompt S1 to S0 emission", "Internal conversion — photon emission", "Photosensitization — absorption without energy transfer"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Fluorescence is prompt emission from the first excited singlet state to the singlet ground state."
+  },
+  {
+    "id": "photochem-q072",
+    "prompt": "Which pair is correctly matched?",
+    "options": ["Phosphorescence — delayed T1 to S0 emission", "Fluorescence — delayed T1 to S0 emission", "ISC — radiative S1 to S0 emission", "Lambert’s law — concentration-dependent attenuation"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Phosphorescence is delayed emission from a triplet state to the singlet ground state."
+  },
+  {
+    "id": "photochem-q073",
+    "prompt": "Which law specifically states that only absorbed light is effective in producing a photochemical change?",
+    "options": ["Grotthuss-Draper law", "Stark-Einstein law", "Beer’s law", "Lambert’s law"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "This is the first law of photochemistry."
+  },
+  {
+    "id": "photochem-q074",
+    "prompt": "Which law connects one absorbed photon with activation of one molecule in the primary process?",
+    "options": ["Stark-Einstein law", "Grotthuss-Draper law", "Lambert’s law", "Beer’s law"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "This is the second law of photochemistry."
+  },
+  {
+    "id": "photochem-q075",
+    "prompt": "A sample receives light but absorbs none of it. According to the first law, the light can:",
+    "options": ["Not produce a photochemical change in the sample", "Activate every molecule in the sample", "Guarantee a quantum yield of one", "Cause phosphorescence in all conditions"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The first law requires absorption for photochemical effectiveness."
+  },
+  {
+    "id": "photochem-q076",
+    "prompt": "A beam has intensity I0 at the entrance to an absorbing medium. At zero path length, the transmitted intensity is:",
+    "options": ["I0", "0", "I0 / 2", "Independent of I0"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "With no absorbing path, the intensity equals the incident intensity."
+  },
+  {
+    "id": "photochem-q077",
+    "prompt": "Which relationship describes the decrease of monochromatic intensity with the thickness of a uniform absorbing medium?",
+    "options": ["Lambert’s law", "Stark-Einstein law", "Quantum yield definition", "Photosensitization"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Lambert’s law relates intensity attenuation to medium thickness."
+  },
+  {
+    "id": "photochem-q078",
+    "prompt": "Which statement about a primary process is correct?",
+    "options": ["It involves actual absorption that creates an activated species", "It always emits visible light", "It is the final radical recombination step", "It never involves an excited state"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The primary process is the excitation caused by absorption of radiation."
+  },
+  {
+    "id": "photochem-q079",
+    "prompt": "A secondary process following photoactivation generally:",
+    "options": ["Is a reaction of the activated species and need not absorb another photon", "Is always a second photon absorption", "Is identical to fluorescence", "Cannot involve radicals"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Secondary reactions occur after activation and do not themselves require light absorption."
+  },
+  {
+    "id": "photochem-q080",
+    "prompt": "Which event belongs to the secondary stage of a chlorine-hydrogen photochemical chain?",
+    "options": ["A chlorine radical reacts with H2", "A chlorine molecule absorbs the initiating photon", "A photon enters the reaction vessel", "The incident beam is reflected"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Radical propagation follows the light-initiated primary event."
+  },
+  {
+    "id": "photochem-q081",
+    "prompt": "If the absorbed photon count doubles while quantum efficiency stays constant, the number of reacting molecules should:",
+    "options": ["Double", "Halve", "Stay zero", "Become independent of the photon count"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "At constant quantum efficiency, reacting molecules are proportional to absorbed photons."
+  },
+  {
+    "id": "photochem-q082",
+    "prompt": "A quantum efficiency of 0.25 means that, on average, how many molecules react per 100 absorbed photons?",
+    "options": ["25", "4", "100", "250"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "0.25 × 100 absorbed photons corresponds to 25 reacting molecules."
+  },
+  {
+    "id": "photochem-q083",
+    "prompt": "A quantum efficiency of 5 means that 40 absorbed photons correspond to approximately how many reacting molecules?",
+    "options": ["200", "8", "45", "5"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "The number reacting is 5 × 40 = 200."
+  },
+  {
+    "id": "photochem-q084",
+    "prompt": "Which change would increase photon energy?",
+    "options": ["Using shorter-wavelength light", "Using longer-wavelength light", "Reducing photon frequency", "Reducing Planck’s constant"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Photon energy increases as wavelength decreases."
+  },
+  {
+    "id": "photochem-q085",
+    "prompt": "Which statement about photosensitization is correct?",
+    "options": ["The reacting species may be excited indirectly by energy transfer", "The sensitizer must be consumed in every reaction", "The second species must absorb the same photon directly", "It is another name for phosphorescence"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "A sensitizer can transfer excitation energy to a species that did not absorb the light directly."
+  },
+  {
+    "id": "photochem-q086",
+    "prompt": "Which ordering is consistent with the chlorine-hydrogen chain mechanism?",
+    "options": ["Initiation, propagation, termination", "Termination, absorption, reflection", "Fluorescence, refraction, initiation", "Absorption, phosphorescence, melting"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "A chain reaction is described through initiation, propagation, and termination stages."
+  },
+  {
+    "id": "photochem-q087",
+    "prompt": "Why can fluorescence be observed in a liquid while phosphorescence is less commonly observed there in the supplied comparison?",
+    "options": ["Fluorescence is listed for gases, liquids, and solids; phosphorescence mainly for solids", "Liquids cannot contain excited molecules", "Phosphorescence requires no electronic transition", "Fluorescence is caused only by chemical heating"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "This follows the phase comparison in the supplied notes."
+  },
+  {
+    "id": "photochem-q088",
+    "prompt": "Which route converts an excited singlet molecule to a triplet state before a possible chemical reaction?",
+    "options": ["Intersystem crossing", "Fluorescence", "Lambert absorption", "Chain termination"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Intersystem crossing can populate T1, where the longer lifetime allows reaction."
+  },
+  {
+    "id": "photochem-q089",
+    "prompt": "A photochemical reaction has quantum yield 1.8. For 50 absorbed photons, the expected number of reacting molecules is:",
+    "options": ["90", "28", "50", "1.8"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "50 × 1.8 = 90 reacting molecules."
+  },
+  {
+    "id": "photochem-q090",
+    "prompt": "Which combination correctly links wavelength and molar photon energy?",
+    "options": ["Shorter wavelength means greater molar photon energy", "Shorter wavelength means lower molar photon energy", "Molar photon energy is independent of wavelength", "Longer wavelength always means greater photon energy"],
+    "answerIndex": 0,
+    "marksCorrect": 4,
+    "marksWrong": -1,
+    "explanation": "Molar photon energy follows E = N_A h c / lambda."
+  }
+]

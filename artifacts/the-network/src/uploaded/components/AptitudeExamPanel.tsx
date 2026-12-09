@@ -21,10 +21,32 @@ import {
 import { api } from '../../api';
 import type { ChatConversation, User } from '../types';
 
+type Answer = number | string | null;
+
+type QuestionTextLayout = {
+  width: number;
+  height: number;
+  items: Array<{
+    text: string;
+    x: number;
+    top: number;
+    fontSize: number;
+    width: number;
+    fontFamily: string;
+    bold?: boolean;
+  }>;
+};
+
 type Question = {
   id: string;
   prompt: string;
   options: string[];
+  questionType?: 'multiple_choice' | 'numeric';
+  choiceLabels?: string[];
+  textLayout?: QuestionTextLayout;
+  imageUrl?: string;
+  marksCorrect?: number;
+  marksWrong?: number;
   source: string;
 };
 
@@ -42,6 +64,7 @@ type LeaderboardEntry = {
 };
 
 type ExamSummary = {
+  slug: string;
   id: string;
   title: string;
   description: string;
@@ -55,7 +78,7 @@ type Attempt = {
   attemptId: string;
   startedAt: string;
   expiresAt: string;
-  answers: Record<string, number | null>;
+  answers: Record<string, Answer>;
   durationSeconds: number;
   maxMarks: number;
   questions: Question[];
@@ -66,6 +89,22 @@ type ExamResult = {
   maxMarks: number;
   correctCount: number;
   answeredCount: number;
+  review?: Array<{
+    id: string;
+    prompt: string;
+    options: string[];
+    questionType?: 'multiple_choice' | 'numeric';
+    choiceLabels?: string[];
+    textLayout?: QuestionTextLayout;
+    imageUrl?: string;
+    selectedIndex: number | null;
+    selectedValue?: string | null;
+    correctIndex: number | null;
+    correctValue?: number | null;
+    tolerance?: number;
+    source: string;
+    explanation: string;
+  }>;
   submittedAt: string;
   expired: boolean;
   leaderboard: LeaderboardEntry[];
@@ -74,6 +113,7 @@ type ExamResult = {
 
 interface AptitudeExamPanelProps {
   currentUser: User;
+  examSlug?: string;
   directConversations?: ChatConversation[];
   onSendMessage?: (conversationId: string, text: string) => Promise<void> | void;
   shareUrl?: string;
@@ -89,15 +129,66 @@ function formatDuration(seconds: number) {
   return `${Math.floor(seconds / 60)}m`;
 }
 
+function hasAnswer(value: Answer | undefined) {
+  return value !== null && value !== undefined && String(value).trim() !== '';
+}
+
+function getChoiceLabel(question: Pick<Question, 'choiceLabels'>, optionIndex: number) {
+  return question.choiceLabels?.[optionIndex] || String.fromCharCode(65 + optionIndex);
+}
+
+function QuestionTextLayoutView({ layout }: { layout: QuestionTextLayout }) {
+  return (
+    <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
+      <svg
+        role="group"
+        aria-label="Original question text"
+        className="block h-auto min-w-[680px] w-full bg-white text-slate-900"
+        viewBox={`0 0 ${layout.width} ${layout.height}`}
+      >
+        {layout.items.map((item, index) => (
+          <text
+            key={`${index}-${item.x}-${item.top}`}
+            x={item.x}
+            y={item.top + item.fontSize}
+            fontSize={item.fontSize}
+            fontFamily={item.fontFamily}
+            fontWeight={item.bold ? 700 : 400}
+            textLength={item.width}
+            lengthAdjust="spacingAndGlyphs"
+            xmlSpace="preserve"
+          >
+            {item.text}
+          </text>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+function QuestionImageView({ imageUrl, alt }: { imageUrl: string; alt: string }) {
+  return (
+    <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
+      <img
+        src={imageUrl}
+        alt={alt}
+        loading="lazy"
+        className="mx-auto block h-auto min-w-[680px] w-full"
+      />
+    </div>
+  );
+}
+
 export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
   currentUser,
+  examSlug,
   directConversations = [],
   onSendMessage,
   shareUrl,
 }) => {
   const [exam, setExam] = useState<ExamSummary | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
-  const [answers, setAnswers] = useState<Record<string, number | null>>({});
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [bestAttempt, setBestAttempt] = useState<{ score: number; maxMarks: number; submittedAt?: string } | null>(null);
   const [result, setResult] = useState<ExamResult | null>(null);
@@ -111,14 +202,14 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
   const [sendingShareTo, setSendingShareTo] = useState<string | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
-  const answersRef = useRef<Record<string, number | null>>({});
+  const answersRef = useRef<Record<string, Answer>>({});
   const autoSubmittedRef = useRef(false);
 
   const loadExam = async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.aptitude.getExam(currentUser.id);
+      const data = await api.aptitude.getExam(currentUser.id, examSlug);
       setExam(data.exam);
       setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
       setBestAttempt(data.bestAttempt || null);
@@ -138,7 +229,7 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
 
   useEffect(() => {
     void loadExam();
-  }, [currentUser.id]);
+  }, [currentUser.id, examSlug]);
 
   const submitAttempt = async (isAutomatic = false) => {
     if (!attempt || submitting) return;
@@ -180,7 +271,7 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
     setError(null);
     setResult(null);
     try {
-      const data = await api.aptitude.start(currentUser.id);
+      const data = await api.aptitude.start(currentUser.id, examSlug);
       setAttempt(data);
       const savedAnswers = data.answers || {};
       setAnswers(savedAnswers);
@@ -195,20 +286,20 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
     }
   };
 
-  const chooseAnswer = (questionId: string, optionIndex: number) => {
+  const chooseAnswer = (questionId: string, answer: Answer) => {
     if (!attempt || submitting) return;
-    const nextAnswers = { ...answersRef.current, [questionId]: optionIndex };
+    const nextAnswers = { ...answersRef.current, [questionId]: answer };
     answersRef.current = nextAnswers;
     setAnswers(nextAnswers);
-    api.aptitude.saveAnswers(attempt.attemptId, currentUser.id, nextAnswers).catch(() => {
-      // The final submit still sends the complete local answer map.
+    api.aptitude.saveAnswers(attempt.attemptId, currentUser.id, nextAnswers).catch((err: unknown) => {
+      setError(err instanceof Error ? err.message : 'Could not save your answer. It will be sent again when you submit.');
     });
   };
 
   const questions = attempt?.questions || [];
   const currentQuestion = questions[questionIndex];
   const answeredCount = useMemo(
-    () => Object.values(answers).filter((value) => value !== null && value !== undefined).length,
+    () => Object.values(answers).filter((value) => hasAnswer(value)).length,
     [answers],
   );
   const resolvedShareUrl = shareUrl || (typeof window !== 'undefined' ? window.location.href : '');
@@ -218,7 +309,7 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
       !conversation.participant?.id.startsWith('anonymous-'),
   );
   const defaultShareMessage = exam
-    ? `Hey everyone! 👋\n\nThe Network's General Aptitude Test is live — a timed challenge conducted by The Network for classmates and batchmates:\n\n• ${exam.questionCount} questions in ${formatDuration(exam.durationSeconds)}\n• Practice speed, accuracy, and reasoning under time pressure\n• Compete with your classmates and batchmates on the leaderboard\n• Discuss the questions with other students in the Aptitude community\n\nTake the test here:\n${resolvedShareUrl}\n\nChallenge your friends, complete the test, and share your score with us!`
+    ? `Hey everyone! 👋\n\n${exam.title} is live — a timed practice test:\n\n• ${exam.questionCount} questions in ${formatDuration(exam.durationSeconds)}\n• Practice speed and accuracy under time pressure\n• Compare scores on the leaderboard\n\nTake the test here:\n${resolvedShareUrl}\n\nComplete the test and share your score!`
     : '';
 
   useEffect(() => {
@@ -283,7 +374,7 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
     return (
       <section className="rounded-2xl border border-indigo-100 bg-white p-8 text-center shadow-xs">
         <Loader2 className="mx-auto h-6 w-6 animate-spin text-indigo-600" />
-        <p className="mt-3 text-xs font-bold text-slate-500">Loading the official aptitude exam…</p>
+        <p className="mt-3 text-xs font-bold text-slate-500">Loading timed test…</p>
       </section>
     );
   }
@@ -293,8 +384,12 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
   }
 
   if (attempt && currentQuestion) {
+    const sourceContainsOptions = Boolean(
+      (currentQuestion.textLayout || currentQuestion.imageUrl) && currentQuestion.choiceLabels?.length,
+    );
+
     return (
-      <section className="space-y-4" aria-label="Aptitude exam">
+      <section className="space-y-4" aria-label="Timed test">
         <div className={`rounded-2xl border p-4 shadow-sm sm:p-5 ${remainingSeconds <= 60 ? 'border-rose-300 bg-rose-50' : 'border-indigo-200 bg-gradient-to-br from-[#202b66] via-[#35428b] to-[#5a4bb5] text-white'}`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -311,77 +406,151 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-black text-indigo-700">1 mark</span>
-            <span className="text-[10px] font-semibold text-slate-400">The Network General Aptitude Test</span>
-          </div>
-          <h3 className="mt-5 text-base font-black leading-7 text-slate-900 sm:text-lg">{currentQuestion.prompt}</h3>
-          <div className="mt-5 space-y-2.5">
-            {currentQuestion.options.map((option, optionIndex) => {
-              const selected = answers[currentQuestion.id] === optionIndex;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => chooseAnswer(currentQuestion.id, optionIndex)}
-                  className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-xs font-semibold transition-colors ${selected ? 'border-indigo-500 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-300' : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'}`}
-                >
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${selected ? 'bg-indigo-600 text-white' : 'bg-white text-slate-500 ring-1 ring-slate-200'}`}>
-                    {String.fromCharCode(65 + optionIndex)}
-                  </span>
-                  <span className="pt-1">{option}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-4 text-[10px] leading-4 text-slate-400">{currentQuestion.source}. Select an answer to save it automatically.</p>
-          {error && <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700" role="alert">{error}</p>}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
-            <button type="button" disabled={questionIndex === 0} onClick={() => setQuestionIndex((value) => value - 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-bold text-slate-600 disabled:opacity-40">
-              <ChevronLeft className="h-3.5 w-3.5" /> Previous
-            </button>
-            {questionIndex < questions.length - 1 ? (
-              <button type="button" onClick={() => setQuestionIndex((value) => value + 1)} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-black text-white hover:bg-indigo-700">
-                Next <ChevronRight className="h-3.5 w-3.5" />
-              </button>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_250px]">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-indigo-600">Question {questionIndex + 1}</p>
+                <p className="mt-1 text-xs font-semibold text-slate-500">
+                  {currentQuestion.questionType === 'numeric' ? 'Numerical answer' : 'Multiple-choice question'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[10px] font-black text-emerald-700">+{currentQuestion.marksCorrect ?? 4}</span>
+                <span className="rounded-lg bg-rose-50 px-2.5 py-1.5 text-[10px] font-black text-rose-700">−{Math.abs(currentQuestion.marksWrong ?? -1)}</span>
+              </div>
+            </div>
+
+            {currentQuestion.imageUrl ? (
+              <QuestionImageView
+                imageUrl={currentQuestion.imageUrl}
+                alt={`Original question image for ${currentQuestion.prompt}`}
+              />
+            ) : currentQuestion.textLayout ? (
+              <QuestionTextLayoutView layout={currentQuestion.textLayout} />
             ) : (
-              <button type="button" disabled={submitting} onClick={() => void submitAttempt()} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-[11px] font-black text-white hover:bg-emerald-700 disabled:opacity-50">
-                {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileCheck2 className="h-3.5 w-3.5" />} Submit exam
-              </button>
+              <h3 className="mt-5 whitespace-pre-line text-base font-bold leading-7 text-slate-900 sm:text-lg">{currentQuestion.prompt}</h3>
             )}
+
+            {currentQuestion.questionType === 'numeric' ? (
+              <label className="mt-6 block max-w-md text-xs font-bold text-slate-700">
+                Enter your numerical answer
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  autoComplete="off"
+                  value={typeof answers[currentQuestion.id] === 'string' || typeof answers[currentQuestion.id] === 'number' ? String(answers[currentQuestion.id]) : ''}
+                  onChange={(event) => chooseAnswer(currentQuestion.id, event.target.value === '' ? null : event.target.value)}
+                  className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                  aria-label={`Numerical answer for ${currentQuestion.prompt}`}
+                />
+              </label>
+            ) : (
+              <fieldset className="mt-6">
+                <legend className="mb-3 text-xs font-black text-slate-700">
+                  {sourceContainsOptions ? 'Select the option shown in the question text' : 'Select one answer'}
+                </legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {currentQuestion.options.map((option, optionIndex) => {
+                    const selected = answers[currentQuestion.id] === optionIndex;
+                    const label = getChoiceLabel(currentQuestion, optionIndex);
+                    return (
+                      <button
+                        key={`${currentQuestion.id}-${optionIndex}`}
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={`Select option ${label}${sourceContainsOptions ? '' : `: ${option}`}`}
+                        onClick={() => chooseAnswer(currentQuestion.id, optionIndex)}
+                        className={`flex min-h-12 items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${selected ? 'border-indigo-500 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-300' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'}`}
+                      >
+                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${selected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                          {label}
+                        </span>
+                        {!sourceContainsOptions && <span>{option}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
+
+            <p className="mt-5 border-t border-slate-100 pt-3 text-[10px] leading-5 text-slate-400">
+              {currentQuestion.source} · Your answer is saved automatically.
+            </p>
+            {error && <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700" role="alert">{error}</p>}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+              <button type="button" disabled={questionIndex === 0} onClick={() => setQuestionIndex((value) => value - 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-[11px] font-bold text-slate-600 disabled:opacity-40">
+                <ChevronLeft className="h-3.5 w-3.5" /> Previous
+              </button>
+              {questionIndex < questions.length - 1 ? (
+                <button type="button" onClick={() => setQuestionIndex((value) => value + 1)} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-4 py-2.5 text-[11px] font-black text-white hover:bg-indigo-700">
+                  Save &amp; Next <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <button type="button" disabled={submitting} onClick={() => void submitAttempt()} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-[11px] font-black text-white hover:bg-emerald-700 disabled:opacity-50">
+                  {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileCheck2 className="h-3.5 w-3.5" />} Submit exam
+                </button>
+              )}
+            </div>
           </div>
+
+          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-black text-slate-800">Question palette</h3>
+              <span className="text-[10px] font-bold text-slate-400">{answeredCount}/{questions.length} answered</span>
+            </div>
+            <div className="mt-4 grid grid-cols-6 gap-2">
+              {questions.map((question, index) => {
+                const isCurrent = questionIndex === index;
+                const isAnswered = hasAnswer(answers[question.id]);
+                return (
+                  <button
+                    key={question.id}
+                    type="button"
+                    aria-label={`Question ${index + 1}${isAnswered ? ', answered' : ', not answered'}${isCurrent ? ', current' : ''}`}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    onClick={() => setQuestionIndex(index)}
+                    className={`h-9 rounded-lg text-xs font-black transition-colors ${isCurrent ? 'bg-indigo-600 text-white ring-2 ring-indigo-200' : isAnswered ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                  >
+                    {index + 1}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-[10px] font-semibold text-slate-500">
+              <p><span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm bg-indigo-600 align-middle" />Current question</p>
+              <p><span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm bg-emerald-200 align-middle" />Answered</p>
+              <p><span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm bg-slate-200 align-middle" />Not answered</p>
+            </div>
+          </aside>
         </div>
-        <div className="flex flex-wrap gap-1.5" aria-label="Question navigator">
-          {questions.map((question, index) => (
-            <button key={question.id} type="button" onClick={() => setQuestionIndex(index)} className={`h-7 w-7 rounded-lg text-[10px] font-black ${questionIndex === index ? 'bg-indigo-600 text-white' : answers[question.id] !== undefined ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-500 ring-1 ring-slate-200'}`}>{index + 1}</button>
-          ))}
-        </div>
+
       </section>
     );
   }
 
   return (
-    <section className="space-y-4" aria-label="Official aptitude exam">
+    <section className="space-y-4" aria-label="Timed test">
       <div className="relative overflow-hidden rounded-2xl border border-[#c9cdfc] bg-gradient-to-br from-[#202b66] via-[#35428b] to-[#5a4bb5] p-5 text-white shadow-[0_12px_30px_rgba(53,66,139,0.2)] sm:p-7">
         <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border border-white/15" />
         <div className="pointer-events-none absolute -bottom-16 right-16 h-28 w-28 rounded-full border border-[#f5b99a]/20" />
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#ffd5bd]/40 bg-[#ffd5bd]/15 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-[#ffe2d3]">Official announcement</span>
-            <span className="text-[10px] font-bold text-indigo-100">Conducted by The Network</span>
+            <span className="rounded-full border border-[#ffd5bd]/40 bg-[#ffd5bd]/15 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-[#ffe2d3]">Timed practice test</span>
+            <span className="text-[10px] font-bold text-indigo-100">Self-paced · server-timed</span>
           </div>
           <h2 className="mt-3 max-w-xl text-xl font-black tracking-tight sm:text-2xl">{exam.title}</h2>
           <p className="mt-2 max-w-2xl text-xs leading-5 text-indigo-100">{exam.description}</p>
           <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-bold text-indigo-100">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1.5"><Clock3 className="h-3.5 w-3.5" /> 15 minutes</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1.5"><FileCheck2 className="h-3.5 w-3.5" /> 15 × 1 mark</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1.5"><Clock3 className="h-3.5 w-3.5" /> {formatDuration(exam.durationSeconds)}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1.5"><FileCheck2 className="h-3.5 w-3.5" /> {exam.questionCount} questions · {exam.maxMarks} marks</span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1.5"><ShieldCheck className="h-3.5 w-3.5" /> Server-timed</span>
           </div>
            <div className="mt-5 flex flex-wrap gap-2">
              <button type="button" onClick={() => void startAttempt()} disabled={starting} className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-[11px] font-black text-[#35428b] shadow-sm hover:bg-[#fff4ee] disabled:opacity-60">
                {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-               {bestAttempt ? 'Take the exam again' : 'Start aptitude exam'}
+               {bestAttempt ? 'Take this test again' : 'Start timed test'}
              </button>
              <button
                type="button"
@@ -399,16 +568,62 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
       </div>
 
       {result && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-700">Attempt saved</p>
-              <h3 className="mt-1 text-lg font-black text-emerald-950">You scored {result.score}/{result.maxMarks}</h3>
-              <p className="mt-1 text-xs text-emerald-800">{result.expired ? 'The timer ended, so this attempt was submitted automatically.' : `You answered ${result.answeredCount} of ${result.maxMarks} questions.`} {result.rank ? `Your current leaderboard rank is #${result.rank}.` : ''}</p>
+        <>
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-700">Attempt saved</p>
+                <h3 className="mt-1 text-lg font-black text-emerald-950">You scored {result.score}/{result.maxMarks}</h3>
+                <p className="mt-1 text-xs text-emerald-800">{result.expired ? 'The timer ended, so this attempt was submitted automatically.' : `You answered ${result.answeredCount} of ${exam.questionCount} questions.`} {result.rank ? `Your current leaderboard rank is #${result.rank}.` : ''}</p>
+              </div>
             </div>
           </div>
-        </div>
+          {Array.isArray(result.review) && result.review.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-black text-slate-900">Answer review</h3>
+              {result.review.map((question, index) => (
+                <article key={question.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                  {question.imageUrl ? (
+                    <QuestionImageView
+                      imageUrl={question.imageUrl}
+                      alt={`Original question image for ${question.prompt}`}
+                    />
+                  ) : question.textLayout ? (
+                    <QuestionTextLayoutView layout={question.textLayout} />
+                  ) : (
+                    <p className="text-xs font-black leading-5 text-slate-900">{index + 1}. {question.prompt}</p>
+                  )}
+                  {question.questionType === 'numeric' ? (
+                    <>
+                      <p className="mt-2 text-[11px] font-semibold text-emerald-700">Correct answer: {question.correctValue}</p>
+                      {question.selectedValue === null || question.selectedValue === undefined ? (
+                        <p className="mt-1 text-[11px] text-slate-500">You did not answer this question.</p>
+                      ) : Math.abs(Number(question.selectedValue) - Number(question.correctValue)) > (question.tolerance ?? 0) ? (
+                        <p className="mt-1 text-[11px] text-rose-700">Your answer: {question.selectedValue}</p>
+                      ) : null}
+                    </>
+                  ) : question.correctIndex !== null ? (
+                    <>
+                      <p className="mt-2 text-[11px] font-semibold text-emerald-700">
+                        Correct answer: {getChoiceLabel(question, question.correctIndex)}{question.choiceLabels?.length ? '' : `. ${question.options[question.correctIndex]}`}
+                      </p>
+                      {question.selectedIndex === null ? (
+                        <p className="mt-1 text-[11px] text-slate-500">You did not answer this question.</p>
+                      ) : question.selectedIndex !== question.correctIndex ? (
+                        <p className="mt-1 text-[11px] text-rose-700">
+                          Your answer: {getChoiceLabel(question, question.selectedIndex)}{question.choiceLabels?.length ? '' : `. ${question.options[question.selectedIndex]}`}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {question.explanation && <p className="mt-2 text-[11px] leading-5 text-slate-600">{question.explanation}</p>}
+                  <p className="mt-2 text-[10px] text-slate-400">{question.source}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700" role="alert">{error}</p>}
@@ -419,7 +634,7 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><Award className="h-5 w-5" /></span>
             <div>
               <h3 className="text-sm font-black text-slate-900">A fair practice room</h3>
-              <p className="mt-1 text-xs leading-5 text-slate-500">Every authenticated Network student can participate at any time. Join the Aptitude community to discuss the questions, but membership is not required to take the exam.</p>
+              <p className="mt-1 text-xs leading-5 text-slate-500">Take this test at any time. Your attempt is timed and saved so you can track your score.</p>
             </div>
           </div>
           <div className="mt-5 rounded-xl border border-amber-100 bg-amber-50/70 p-3">

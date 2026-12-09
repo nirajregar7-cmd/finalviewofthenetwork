@@ -36,15 +36,24 @@ const _isReplitPreviewHost = typeof window !== 'undefined' && (
   _hostname.endsWith('.replit.dev') ||
   _hostname.endsWith('.replit.app')
 );
-const DEFAULT_API_ORIGIN = (import.meta.env.VITE_API_URL || API_SERVER_ORIGIN).replace(/\/$/, '');
+const _isLocalDevelopmentHost = import.meta.env.DEV && (
+  _hostname === 'localhost' ||
+  _hostname === '127.0.0.1' ||
+  _hostname === '::1'
+);
+const DEFAULT_API_ORIGIN = (
+  _isLocalDevelopmentHost ? '' : import.meta.env.VITE_API_URL || API_SERVER_ORIGIN
+).replace(/\/$/, '');
 export const API_BACKEND = DEFAULT_API_ORIGIN;
 export const PUBLIC_APP_URL = 'https://www.the-network.co.in';
 // API_ORIGIN: the root of the backend (no /api suffix). Use for image URLs.
 const _configuredApiOrigin = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '');
-export const API_ORIGIN = _isCloudflarePagesHost
-  ? DEFAULT_API_ORIGIN
-  : (!_isReplitPreviewHost && _configuredApiOrigin)
-    || (_isFirebase ? API_BACKEND : '');
+export const API_ORIGIN = _isLocalDevelopmentHost
+  ? ''
+  : _isCloudflarePagesHost
+    ? DEFAULT_API_ORIGIN
+    : (!_isReplitPreviewHost && _configuredApiOrigin)
+      || (_isFirebase ? API_BACKEND : '');
 
 const REMOVED_COMMUNITY_ID = 'college-k-ramakrishnan-college-of-engineering';
 const REMOVED_COMMUNITY_NAME = 'k ramakrishnan college of engineering';
@@ -547,11 +556,13 @@ export const api = {
       post(`/communities/${communityId}/polls/${pollId}/vote`, { userId, optionIndex }),
   },
   aptitude: {
-    getExam: (userId: string) => get(`/aptitude/exam?userId=${encodeURIComponent(userId)}`),
-    start: (userId: string) => post('/aptitude/exam/start', { userId }),
-    saveAnswers: (attemptId: string, userId: string, answers: Record<string, number | null>) =>
+    listExams: () => get('/aptitude/exams'),
+    getExam: (userId: string, slug?: string) =>
+      get(`/aptitude/exam?userId=${encodeURIComponent(userId)}${slug ? `&slug=${encodeURIComponent(slug)}` : ''}`),
+    start: (userId: string, slug?: string) => post('/aptitude/exam/start', { userId, slug }),
+    saveAnswers: (attemptId: string, userId: string, answers: Record<string, number | string | null>) =>
       put(`/aptitude/exam/${encodeURIComponent(attemptId)}/answers`, { userId, answers }),
-    submit: (attemptId: string, userId: string, answers: Record<string, number | null>) =>
+    submit: (attemptId: string, userId: string, answers: Record<string, number | string | null>) =>
       post('/aptitude/exam/submit', { attemptId, userId, answers }),
   },
   communityQuizzes: {
