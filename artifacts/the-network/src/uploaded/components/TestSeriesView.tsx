@@ -375,14 +375,14 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
   }, [selectedSubject]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-5 pb-28 sm:px-6 lg:px-8">
-      <header className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#202b66] via-[#35428b] to-[#5a4bb5] p-6 text-white shadow-lg sm:p-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-4 pb-28 sm:px-6 sm:py-5 lg:px-8">
+      <header className="mb-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#202b66] via-[#35428b] to-[#5a4bb5] p-4 text-white shadow-lg sm:mb-6 sm:p-8">
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-200">Exam preparation hub</p>
-        <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Test Series & Previous Year Papers</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-indigo-100">
+        <h1 className="mt-1 text-xl font-black tracking-tight sm:mt-2 sm:text-3xl">Test Series & Previous Year Papers</h1>
+        <p className="mt-2 hidden max-w-2xl text-xs leading-5 text-indigo-100 sm:mt-3 sm:block sm:text-sm sm:leading-6">
           Browse official exam sources and take published timed tests. Question sets appear here only after their content is provided and verified.
         </p>
-        <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-bold text-indigo-100">
+        <div className="mt-3 hidden flex-wrap gap-2 text-[9px] font-bold text-indigo-100 sm:mt-5 sm:flex sm:text-[10px]">
           <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5">20 exams</span>
           <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5">Official sources</span>
           <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5">Timed tests · saved scores</span>
@@ -390,7 +390,7 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
       </header>
 
       {testsNotice && (
-        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+        <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold leading-4 text-amber-800 sm:mb-4 sm:px-4 sm:py-3 sm:text-xs">
           {testsNotice}
         </p>
       )}
@@ -408,7 +408,7 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
             />
           </label>
 
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-2" aria-label="Filter by exam group">
+          <div className="mt-3 hidden gap-2 overflow-x-auto pb-2 lg:flex" aria-label="Filter by exam group">
             {categories.map((item) => (
               <button
                 key={item}
@@ -426,7 +426,52 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
             ))}
           </div>
 
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="mt-2 block lg:hidden">
+            <span className="mb-1 block text-[11px] font-bold text-slate-600">Choose exam</span>
+            <select
+              aria-label="Choose exam"
+              value={selectedExam?.id ?? ''}
+              onChange={(event) => setSelectedExamId(event.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-800 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+            >
+              {!selectedExam && <option value="">No matching exams</option>}
+              {categories.slice(1).map((examCategory) => {
+                const categoryExams = filteredExams.filter((exam) => exam.category === examCategory);
+                return categoryExams.length > 0 ? (
+                  <optgroup key={examCategory} label={examCategory}>
+                    {categoryExams.map((exam) => (
+                      <option key={exam.id} value={exam.id}>{exam.name}</option>
+                    ))}
+                  </optgroup>
+                ) : null;
+              })}
+            </select>
+          </label>
+
+          {selectedExam && (
+            <div className="mt-2 rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 lg:hidden">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[9px] font-black uppercase tracking-wider text-indigo-600">Selected exam</p>
+                  <h2 className="truncate text-sm font-black text-slate-900">{selectedExam.name}</h2>
+                </div>
+                <span className="shrink-0 text-right text-[10px] font-semibold text-slate-600">
+                  {testsLoading ? 'Loading tests…' : `${examTests.length} tests available`}
+                </span>
+              </div>
+              <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-slate-600">{selectedExam.description}</p>
+              <a
+                href={selectedExam.officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700"
+              >
+                Official source <ArrowUpRight className="h-3 w-3" />
+              </a>
+            </div>
+          )}
+
+          <div className="mt-3 hidden gap-3 lg:grid lg:grid-cols-2">
             {filteredExams.map((exam) => (
               <button
                 key={exam.id}
@@ -455,7 +500,7 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
           )}
         </div>
 
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-5">
+        <aside className="hidden h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-5 lg:block">
           {selectedExam ? (
             <>
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-indigo-600">Selected exam</p>
