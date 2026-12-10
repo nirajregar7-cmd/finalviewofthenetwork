@@ -1,4 +1,4 @@
-const CACHE_NAME = 'the-network-v74';
+const CACHE_NAME = 'the-network-v75';
 const STATIC_ASSETS = ['/', '/manifest.json', '/favicon.png'];
 const EXTERNAL_API_ORIGIN = 'https://the-network-api.onrender.com';
 const AZURE_API_ORIGIN = 'https://thenetworkapi.proudrock-aea1c198.eastasia.azurecontainerapps.io';
@@ -66,15 +66,14 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
-        const cachedPage = await cache.match(event.request);
-        if (cachedPage) return cachedPage;
-
         try {
-          const response = await fetch(event.request);
+          const response = await fetch(event.request, { cache: 'no-store' });
           if (response.ok) await cache.put(event.request, response.clone());
           return response;
         } catch {
-          return (await cache.match('/')) || Response.error();
+          return (await cache.match(event.request)) ||
+            (await cache.match('/')) ||
+            Response.error();
         }
       })()
     );
