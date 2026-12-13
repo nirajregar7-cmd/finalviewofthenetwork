@@ -21,7 +21,7 @@ import {
 import { api } from '../../api';
 import type { ChatConversation, User } from '../types';
 
-type Answer = number | string | null;
+type Answer = number | number[] | string | null;
 
 type QuestionTextLayout = {
   width: number;
@@ -41,7 +41,7 @@ type Question = {
   id: string;
   prompt: string;
   options: string[];
-  questionType?: 'multiple_choice' | 'numeric';
+  questionType?: 'multiple_choice' | 'multiple_select' | 'numeric';
   choiceLabels?: string[];
   textLayout?: QuestionTextLayout;
   imageUrl?: string;
@@ -93,13 +93,15 @@ type ExamResult = {
     id: string;
     prompt: string;
     options: string[];
-    questionType?: 'multiple_choice' | 'numeric';
+    questionType?: 'multiple_choice' | 'multiple_select' | 'numeric';
     choiceLabels?: string[];
     textLayout?: QuestionTextLayout;
     imageUrl?: string;
     selectedIndex: number | null;
+    selectedIndices?: number[] | null;
     selectedValue?: string | null;
     correctIndex: number | null;
+    correctIndices?: number[] | null;
     correctValue?: number | null;
     tolerance?: number;
     source: string;
@@ -114,6 +116,7 @@ type ExamResult = {
 interface AptitudeExamPanelProps {
   currentUser: User;
   examSlug?: string;
+  autoStart?: boolean;
   directConversations?: ChatConversation[];
   onSendMessage?: (conversationId: string, text: string) => Promise<void> | void;
   shareUrl?: string;
@@ -182,6 +185,7 @@ function QuestionImageView({ imageUrl, alt }: { imageUrl: string; alt: string })
 export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
   currentUser,
   examSlug,
+  autoStart = false,
   directConversations = [],
   onSendMessage,
   shareUrl,
@@ -204,6 +208,7 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const answersRef = useRef<Record<string, Answer>>({});
   const autoSubmittedRef = useRef(false);
+  const autoStartRequestedRef = useRef(false);
 
   const loadExam = async () => {
     setLoading(true);
@@ -285,6 +290,12 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
       setStarting(false);
     }
   };
+
+  useEffect(() => {
+    if (!autoStart || loading || !exam || attempt || result || autoStartRequestedRef.current) return;
+    autoStartRequestedRef.current = true;
+    void startAttempt();
+  }, [autoStart, loading, exam, attempt, result]);
 
   const chooseAnswer = (questionId: string, answer: Answer) => {
     if (!attempt || submitting) return;
@@ -412,12 +423,18 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.16em] text-indigo-600">Question {questionIndex + 1}</p>
                 <p className="mt-1 text-xs font-semibold text-slate-500">
-                  {currentQuestion.questionType === 'numeric' ? 'Numerical answer' : 'Multiple-choice question'}
+                  {currentQuestion.questionType === 'numeric'
+                    ? 'Numerical answer'
+                    : currentQuestion.questionType === 'multiple_select'
+                      ? 'Multiple-select question'
+                      : 'Multiple-choice question'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <span className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[10px] font-black text-emerald-700">+{currentQuestion.marksCorrect ?? 4}</span>
-                <span className="rounded-lg bg-rose-50 px-2.5 py-1.5 text-[10px] font-black text-rose-700">−{Math.abs(currentQuestion.marksWrong ?? -1)}</span>
+                <span className="rounded-lg bg-rose-50 px-2.5 py-1.5 text-[10px] font-black text-rose-700">
+                  {currentQuestion.questionType === 'multiple_select' ? 'No negative' : `−${Math.abs(currentQuestion.marksWrong ?? -1)}`}
+                </span>
               </div>
             </div>
 
@@ -449,11 +466,18 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
             ) : (
               <fieldset className="mt-6">
                 <legend className="mb-3 text-xs font-black text-slate-700">
-                  {sourceContainsOptions ? 'Select the option shown in the question text' : 'Select one answer'}
+                  {currentQuestion.questionType === 'multiple_select'
+                    ? 'Select all correct options'
+                    : sourceContainsOptions
+                      ? 'Select the option shown in the question text'
+                      : 'Select one answer'}
                 </legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {currentQuestion.options.map((option, optionIndex) => {
-                    const selected = answers[currentQuestion.id] === optionIndex;
+                    const currentAnswer = answers[currentQuestion.id];
+                    const selected = currentQuestion.questionType === 'multiple_select'
+                      ? Array.isArray(currentAnswer) && currentAnswer.includes(optionIndex)
+                      : currentAnswer === optionIndex;
                     const label = getChoiceLabel(currentQuestion, optionIndex);
                     return (
                       <button
@@ -461,7 +485,17 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
                         type="button"
                         aria-pressed={selected}
                         aria-label={`Select option ${label}${sourceContainsOptions ? '' : `: ${option}`}`}
-                        onClick={() => chooseAnswer(currentQuestion.id, optionIndex)}
+                        onClick={() => {
+                          if (currentQuestion.questionType === 'multiple_select') {
+                            const selectedOptions = Array.isArray(currentAnswer) ? currentAnswer : [];
+                            const nextOptions = selectedOptions.includes(optionIndex)
+                              ? selectedOptions.filter(index => index !== optionIndex)
+                              : [...selectedOptions, optionIndex].sort((a, b) => a - b);
+                            chooseAnswer(currentQuestion.id, nextOptions.length > 0 ? nextOptions : null);
+                          } else {
+                            chooseAnswer(currentQuestion.id, optionIndex);
+                          }
+                        }}
                         className={`flex min-h-12 items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${selected ? 'border-indigo-500 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-300' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'}`}
                       >
                         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${selected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
@@ -602,6 +636,19 @@ export const AptitudeExamPanel: React.FC<AptitudeExamPanelProps> = ({
                       ) : Math.abs(Number(question.selectedValue) - Number(question.correctValue)) > (question.tolerance ?? 0) ? (
                         <p className="mt-1 text-[11px] text-rose-700">Your answer: {question.selectedValue}</p>
                       ) : null}
+                    </>
+                  ) : question.questionType === 'multiple_select' && question.correctIndices ? (
+                    <>
+                      <p className="mt-2 text-[11px] font-semibold text-emerald-700">
+                        Correct answers: {question.correctIndices.map(index => `${getChoiceLabel(question, index)}. ${question.options[index]}`).join('; ')}
+                      </p>
+                      {question.selectedIndices?.length ? (
+                        <p className={`mt-1 text-[11px] ${question.selectedIndices.length === question.correctIndices.length && question.selectedIndices.every(index => question.correctIndices?.includes(index)) ? 'text-emerald-700' : 'text-rose-700'}`}>
+                          Your answers: {question.selectedIndices.map(index => `${getChoiceLabel(question, index)}. ${question.options[index]}`).join('; ')}
+                        </p>
+                      ) : (
+                        <p className="mt-1 text-[11px] text-slate-500">You did not answer this question.</p>
+                      )}
                     </>
                   ) : question.correctIndex !== null ? (
                     <>

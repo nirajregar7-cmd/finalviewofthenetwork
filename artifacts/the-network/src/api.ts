@@ -560,9 +560,9 @@ export const api = {
     getExam: (userId: string, slug?: string) =>
       get(`/aptitude/exam?userId=${encodeURIComponent(userId)}${slug ? `&slug=${encodeURIComponent(slug)}` : ''}`),
     start: (userId: string, slug?: string) => post('/aptitude/exam/start', { userId, slug }),
-    saveAnswers: (attemptId: string, userId: string, answers: Record<string, number | string | null>) =>
+    saveAnswers: (attemptId: string, userId: string, answers: Record<string, number | number[] | string | null>) =>
       put(`/aptitude/exam/${encodeURIComponent(attemptId)}/answers`, { userId, answers }),
-    submit: (attemptId: string, userId: string, answers: Record<string, number | string | null>) =>
+    submit: (attemptId: string, userId: string, answers: Record<string, number | number[] | string | null>) =>
       post('/aptitude/exam/submit', { attemptId, userId, answers }),
   },
   communityQuizzes: {

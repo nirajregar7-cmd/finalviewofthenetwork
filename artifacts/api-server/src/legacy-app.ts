@@ -63,6 +63,7 @@ import {
   type AptitudeAnswer,
 } from './aptitude-scoring.js';
 import { buildJeeMainSubjectTests } from './jee-main-subject-tests.js';
+import { buildGateEeTestSeries, GATE_EE_TEST_SLUGS, GATE_EE_TEST_SUBJECTS } from './gate-ee-test-series.js';
 import { getPublicAppBaseUrl } from './runtime-config.js';
 import {
   buildPostEngagementById,
@@ -211,7 +212,7 @@ const GATE_GENERAL_APTITUDE_QUESTIONS = [
 ];
 
 function publicAptitudeQuestions(questions: any[]) {
-  return questions.map(({ answerIndex: _answerIndex, answerValue: _answerValue, ...question }) => question);
+  return questions.map(({ answerIndex: _answerIndex, answerIndices: _answerIndices, answerValue: _answerValue, ...question }) => question);
 }
 
 async function ensureAptitudeCommunity() {
@@ -254,6 +255,22 @@ async function ensureAptitudeExam() {
 async function ensureJeeMainTestSeries() {
   await db.insert(aptitudeExams)
     .values(JEE_MAIN_TESTS)
+    .onConflictDoUpdate({
+      target: aptitudeExams.slug,
+      set: {
+        title: sql`excluded.title`,
+        description: sql`excluded.description`,
+        durationSeconds: sql`excluded.duration_seconds`,
+        maxMarks: sql`excluded.max_marks`,
+        questions: sql`excluded.questions`,
+        sourceNote: sql`excluded.source_note`,
+      },
+    });
+}
+
+async function ensureGateEeTestSeries() {
+  await db.insert(aptitudeExams)
+    .values(buildGateEeTestSeries())
     .onConflictDoUpdate({
       target: aptitudeExams.slug,
       set: {
@@ -4713,8 +4730,9 @@ type AptitudeQuestion = {
   id: string;
   prompt: string;
   options: string[];
-  questionType?: 'multiple_choice' | 'numeric';
+  questionType?: 'multiple_choice' | 'multiple_select' | 'numeric';
   answerIndex?: number;
+  answerIndices?: number[];
   answerValue?: number;
   tolerance?: number;
   marksCorrect?: number;
@@ -5553,6 +5571,7 @@ app.get('/api/aptitude/exams', async (_req, res) => {
   try {
     const rows = await db.select().from(aptitudeExams).orderBy(aptitudeExams.title);
     const currentJeeTestSlugs = new Set(JEE_MAIN_TESTS.map(exam => exam.slug));
+    const currentGateTestSlugs = new Set(GATE_EE_TEST_SLUGS);
     const managedJeeTestPrefixes = [
       'jee-main-maths-pyq-',
       'jee-main-physics-pyq-',
@@ -5560,6 +5579,7 @@ app.get('/api/aptitude/exams', async (_req, res) => {
     ];
     const exams = rows
       .filter(exam => !managedJeeTestPrefixes.some(prefix => exam.slug.startsWith(prefix)) || currentJeeTestSlugs.has(exam.slug))
+      .filter(exam => !exam.slug.startsWith('gate-ee-') || currentGateTestSlugs.has(exam.slug))
       .filter(exam => Array.isArray(exam.questions) && exam.questions.length > 0)
       .map(exam => ({
         slug: exam.slug,
@@ -5570,7 +5590,7 @@ app.get('/api/aptitude/exams', async (_req, res) => {
             ? 'Physics'
             : exam.slug.startsWith('jee-main-chemistry-photochemistry-')
               ? 'Chemistry'
-              : undefined,
+              : GATE_EE_TEST_SUBJECTS[exam.slug] || undefined,
         description: exam.description,
         durationSeconds: exam.durationSeconds,
         maxMarks: exam.maxMarks,
@@ -5740,8 +5760,10 @@ app.post('/api/aptitude/exam/submit', async (req, res) => {
         choiceLabels: question.choiceLabels,
         textLayout: question.textLayout,
         selectedIndex: typeof safeAnswers[question.id] === 'number' ? safeAnswers[question.id] : null,
+        selectedIndices: Array.isArray(safeAnswers[question.id]) ? safeAnswers[question.id] : null,
         selectedValue: typeof safeAnswers[question.id] === 'string' ? safeAnswers[question.id] : null,
         correctIndex: question.answerIndex ?? null,
+        correctIndices: question.answerIndices ?? null,
         correctValue: question.answerValue ?? null,
         tolerance: question.tolerance ?? 0,
         source: question.source,
@@ -11671,7 +11693,8 @@ await pool.query(`
   await ensureAptitudeCommunity();
   await ensureAptitudeExam();
   await ensureJeeMainTestSeries();
-  console.log('[Seed] Aptitude exams and JEE Main subject test series checked');
+  await ensureGateEeTestSeries();
+  console.log('[Seed] Aptitude exams, JEE Main tests, and GATE EE practice series checked');
 }).catch((err: any) => console.error('[startup migration]', err.message));
 
 // Don't call app.listen() on Vercel or Firebase — they use the exported handler instead

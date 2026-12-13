@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, BookOpen, ClipboardList, FileSearch, Loader2, Search } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, ArrowUpRight, BookOpen, ClipboardList, FileSearch, Loader2, Search } from 'lucide-react';
 import { api, ApiRequestError } from '../../api';
 import type { User } from '../types';
 import { AptitudeExamPanel } from './AptitudeExamPanel';
@@ -149,8 +150,8 @@ const exams: Exam[] = [
     name: 'GATE',
     category: 'Graduation & teaching',
     description: 'Graduate Aptitude Test in Engineering for postgraduate admission and recruitment.',
-    officialUrl: 'https://gate2025.iitr.ac.in/',
-    officialSource: 'GATE official archive (IIT Roorkee)',
+    officialUrl: 'https://gate2026.iitg.ac.in/QPs-answer-keys.html',
+    officialSource: 'GATE 2026 master question papers & answer keys',
   },
   {
     id: 'cat',
@@ -245,6 +246,46 @@ const fallbackJeeTests = [
   ...fallbackJeeChemistryTests,
 ];
 
+const fallbackGatePracticeSpecs = [
+  { slugPrefix: 'gate-ee-general-aptitude', titlePrefix: 'GATE General Aptitude Practice', subject: 'General Aptitude', questionCount: 10, maxMarks: 15 },
+  { slugPrefix: 'gate-ee-engineering-mathematics', titlePrefix: 'GATE Engineering Mathematics Practice', subject: 'Engineering Mathematics', questionCount: 10, maxMarks: 13 },
+  { slugPrefix: 'gate-ee-network-theory', titlePrefix: 'GATE EE Network Theory Practice', subject: 'Network Theory', questionCount: 11, maxMarks: 18 },
+  { slugPrefix: 'gate-ee-digital-circuits', titlePrefix: 'GATE EE Digital Circuits Practice', subject: 'Digital Circuits', questionCount: 11, maxMarks: 18 },
+  { slugPrefix: 'gate-ee-signals-systems', titlePrefix: 'GATE EE Signals & Systems Practice', subject: 'Signals & Systems', questionCount: 11, maxMarks: 18 },
+  { slugPrefix: 'gate-ee-electrical-machines', titlePrefix: 'GATE EE Electrical Machines Practice', subject: 'Electrical Machines', questionCount: 12, maxMarks: 18 },
+];
+
+const fallbackGateTests: PublishedTest[] = [
+  ...fallbackGatePracticeSpecs.flatMap((spec) =>
+    Array.from({ length: 5 }, (_, index) => {
+      const seriesNumber = String(index + 1).padStart(2, '0');
+      return {
+        slug: `${spec.slugPrefix}-${seriesNumber}`,
+        title: `${spec.titlePrefix} ${seriesNumber}`,
+        subject: spec.subject,
+        description: `${spec.questionCount} original ${spec.subject} questions in 30 minutes.`,
+        durationSeconds: 1800,
+        maxMarks: spec.maxMarks,
+        sourceNote: 'Original practice questions; not copied from PYQs.',
+        questionCount: spec.questionCount,
+      };
+    }),
+  ),
+  ...Array.from({ length: 3 }, (_, index) => {
+    const seriesNumber = String(index + 1).padStart(2, '0');
+    return {
+      slug: `gate-ee-full-mock-${seriesNumber}`,
+      title: `GATE EE Full-Length Practice Mock ${seriesNumber}`,
+      subject: 'Full-length mock',
+      description: '65 original GATE-format questions · 180 minutes · 100 marks.',
+      durationSeconds: 180 * 60,
+      maxMarks: 100,
+      sourceNote: 'Original practice questions; not copied from PYQs.',
+      questionCount: 65,
+    };
+  }),
+];
+
 const jeeSubjectPrefixes = [
   { prefix: 'jee-main-maths-pyq-', count: 13 },
   { prefix: 'jee-main-physics-pyq-', count: 30 },
@@ -256,6 +297,13 @@ function getPublishedTestSubject(test: PublishedTest) {
   if (test.slug.startsWith('jee-main-maths-pyq-')) return 'Mathematics';
   if (test.slug.startsWith('jee-main-physics-pyq-')) return 'Physics';
   if (test.slug.startsWith('jee-main-chemistry-photochemistry-')) return 'Chemistry';
+  if (test.slug.startsWith('gate-ee-general-aptitude-')) return 'General Aptitude';
+  if (test.slug.startsWith('gate-ee-engineering-mathematics-')) return 'Engineering Mathematics';
+  if (test.slug.startsWith('gate-ee-network-theory-')) return 'Network Theory';
+  if (test.slug.startsWith('gate-ee-digital-circuits-')) return 'Digital Circuits';
+  if (test.slug.startsWith('gate-ee-signals-systems-')) return 'Signals & Systems';
+  if (test.slug.startsWith('gate-ee-electrical-machines-')) return 'Electrical Machines';
+  if (test.slug.startsWith('gate-ee-full-mock-')) return 'Full-length mock';
   return undefined;
 }
 
@@ -263,6 +311,10 @@ function hasCompleteJeeTestCatalog(tests: PublishedTest[]) {
   return jeeSubjectPrefixes.every(({ prefix, count }) =>
     tests.filter((test) => test.slug.startsWith(prefix)).length >= count,
   );
+}
+
+function hasCompleteGateTestCatalog(tests: PublishedTest[]) {
+  return fallbackGateTests.every(({ slug }) => tests.some((test) => test.slug === slug));
 }
 
 interface TestSeriesViewProps {
@@ -283,8 +335,8 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
   useEffect(() => {
     let active = true;
     if (!currentUser) {
-      setPublishedTests(fallbackJeeTests);
-      setTestsNotice('Previewing 73 JEE Main subject tests. Sign in to attempt; the updated API must be running to load questions and save your score.');
+      setPublishedTests([...fallbackJeeTests, ...fallbackGateTests]);
+      setTestsNotice('Previewing JEE Main and GATE EE test series. Sign in to attempt; the updated API must be running to load questions and save your score.');
       setTestsLoading(false);
       return () => {
         active = false;
@@ -292,19 +344,22 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
     }
 
     const showFallbackTests = (notice: string | null, additionalTests: PublishedTest[] = []) => {
-      const hasCompleteCatalog = hasCompleteJeeTestCatalog(additionalTests);
       const existingSlugs = new Set(additionalTests.map((test) => test.slug));
+      const missingJeeTests = hasCompleteJeeTestCatalog(additionalTests)
+        ? []
+        : fallbackJeeTests.filter((test) => !existingSlugs.has(test.slug));
+      const missingGateTests = hasCompleteGateTestCatalog(additionalTests)
+        ? []
+        : fallbackGateTests.filter((test) => !existingSlugs.has(test.slug));
       if (active) {
-        setPublishedTests(
-          hasCompleteCatalog
-            ? additionalTests
-            : [...additionalTests, ...fallbackJeeTests.filter((test) => !existingSlugs.has(test.slug))],
-        );
-        setTestsNotice(
-          hasCompleteCatalog
-            ? notice
-            : `${notice ? `${notice} ` : ''}JEE Main subject test attempts require the updated test API.`,
-        );
+        setPublishedTests([...additionalTests, ...missingJeeTests, ...missingGateTests]);
+        const missingCatalogs = [
+          missingJeeTests.length > 0 ? 'JEE Main' : '',
+          missingGateTests.length > 0 ? 'GATE EE' : '',
+        ].filter(Boolean);
+        setTestsNotice(missingCatalogs.length > 0
+          ? `${notice ? `${notice} ` : ''}Showing ${missingCatalogs.join(' and ')} preview entries; updated API content is required to attempt them.`
+          : notice);
       }
     };
 
@@ -360,10 +415,24 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
   const allExamTests = selectedExam
     ? publishedTests.filter((test) => test.slug.startsWith(`${selectedExam.id}-`))
     : [];
-  const examTests = selectedExam?.id === 'jee-main' && selectedSubject !== 'All subjects'
+  const examTests = ['jee-main', 'gate'].includes(selectedExam?.id ?? '') && selectedSubject !== 'All subjects'
     ? allExamTests.filter((test) => getPublishedTestSubject(test) === selectedSubject)
     : allExamTests;
   const selectedTest = examTests.find((test) => test.slug === selectedTestSlug);
+
+  useEffect(() => {
+    if (!selectedTest) return;
+    const previousOverflow = document.body.style.overflow;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedTestSlug(null);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [selectedTest?.slug]);
 
   useEffect(() => {
     setSelectedTestSlug(null);
@@ -380,7 +449,7 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-200">Exam preparation hub</p>
         <h1 className="mt-1 text-xl font-black tracking-tight sm:mt-2 sm:text-3xl">Test Series & Previous Year Papers</h1>
         <p className="mt-2 hidden max-w-2xl text-xs leading-5 text-indigo-100 sm:mt-3 sm:block sm:text-sm sm:leading-6">
-          Browse official exam sources and take published timed tests. Question sets appear here only after their content is provided and verified.
+          Browse official previous-year papers and take timed practice tests, with saved attempts and score review.
         </p>
         <div className="mt-3 hidden flex-wrap gap-2 text-[9px] font-bold text-indigo-100 sm:mt-5 sm:flex sm:text-[10px]">
           <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5">20 exams</span>
@@ -568,9 +637,12 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
             <h2 className="text-lg font-black text-slate-900">Available timed tests</h2>
             <p className="mt-1 text-xs text-slate-500">Choose a published set to review its details and start an anytime attempt.</p>
           </div>
-          {selectedExam.id === 'jee-main' && (
-            <div className="mb-3 flex flex-wrap gap-2" aria-label="Filter by JEE Main subject">
-              {['All subjects', 'Mathematics', 'Physics', 'Chemistry'].map((subject) => (
+          {['jee-main', 'gate'].includes(selectedExam.id) && (
+          <div className="mb-3 flex flex-wrap gap-2" aria-label={`Filter by ${selectedExam.name} subject`}>
+            {(selectedExam.id === 'jee-main'
+              ? ['All subjects', 'Mathematics', 'Physics', 'Chemistry']
+              : ['All subjects', 'General Aptitude', 'Engineering Mathematics', 'Network Theory', 'Digital Circuits', 'Signals & Systems', 'Electrical Machines', 'Full-length mock']
+            ).map((subject) => (
                 <button
                   key={subject}
                   type="button"
@@ -602,7 +674,7 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
               >
                 <span className="flex items-start justify-between gap-2">
                   <span className="text-sm font-black text-slate-900">{test.title}</span>
-                  {selectedExam.id === 'jee-main' && getPublishedTestSubject(test) && (
+                  {['jee-main', 'gate'].includes(selectedExam.id) && getPublishedTestSubject(test) && (
                     <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-1 text-[9px] font-bold text-indigo-700">
                       {getPublishedTestSubject(test)}
                     </span>
@@ -618,26 +690,60 @@ export function TestSeriesView({ currentUser, onSignIn }: TestSeriesViewProps) {
         </section>
       )}
 
-      {selectedTest && (
-        <section className="mt-6" aria-label="Selected timed test">
-          {currentUser ? (
-            <AptitudeExamPanel key={selectedTest.slug} currentUser={currentUser} examSlug={selectedTest.slug} />
-          ) : (
-            <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-5 text-center">
-              <h2 className="text-base font-black text-slate-900">{selectedTest.title}</h2>
-              <p className="mt-2 text-sm text-slate-600">Sign in to load the questions, start the 60-minute attempt, and save your score.</p>
-              {onSignIn && (
-                <button
-                  type="button"
-                  onClick={onSignIn}
-                  className="mt-4 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
-                >
-                  Log in to start
-                </button>
+      {selectedTest && typeof document !== 'undefined' && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${selectedTest.title} timed exam`}
+          className="fixed inset-0 z-[120] flex h-[100dvh] flex-col bg-slate-50"
+        >
+          <header className="z-10 flex min-h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-3 py-2 shadow-sm sm:px-5">
+            <button
+              type="button"
+              onClick={() => setSelectedTestSlug(null)}
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+              aria-label="Return to test list"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Test list</span>
+            </button>
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-sm font-black text-slate-900">{selectedTest.title}</h2>
+              <p className="truncate text-[10px] font-semibold text-slate-500">
+                {Math.ceil(selectedTest.durationSeconds / 60)} minutes · {selectedTest.questionCount} questions · {selectedTest.maxMarks} marks
+              </p>
+            </div>
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-3 sm:px-5 sm:py-4">
+            <div className="mx-auto w-full max-w-7xl">
+              {currentUser ? (
+                <AptitudeExamPanel
+                  key={selectedTest.slug}
+                  currentUser={currentUser}
+                  examSlug={selectedTest.slug}
+                  autoStart
+                />
+              ) : (
+                <div className="mx-auto mt-8 max-w-md rounded-2xl border border-indigo-200 bg-white p-5 text-center shadow-sm">
+                  <h3 className="text-base font-black text-slate-900">{selectedTest.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    Sign in to start this {Math.ceil(selectedTest.durationSeconds / 60)}-minute timed exam and save your score.
+                  </p>
+                  {onSignIn && (
+                    <button
+                      type="button"
+                      onClick={onSignIn}
+                      className="mt-4 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700"
+                    >
+                      Log in to start
+                    </button>
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </section>
+          </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

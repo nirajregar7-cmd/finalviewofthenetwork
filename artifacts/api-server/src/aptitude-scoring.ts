@@ -1,10 +1,11 @@
-export type AptitudeAnswer = number | string | null;
+export type AptitudeAnswer = number | number[] | string | null;
 
 export type ScorableAptitudeQuestion = {
   id: string;
   options?: string[];
-  questionType?: 'multiple_choice' | 'numeric';
+  questionType?: 'multiple_choice' | 'multiple_select' | 'numeric';
   answerIndex?: number;
+  answerIndices?: number[];
   answerValue?: number;
   tolerance?: number;
   marksCorrect?: number;
@@ -29,6 +30,16 @@ export function normalizeAptitudeAnswer(
   }
 
   const optionCount = question.options?.length ?? 4;
+  if (question.questionType === 'multiple_select') {
+    if (
+      !Array.isArray(value) ||
+      value.length === 0 ||
+      value.some(index => !Number.isInteger(index) || index < 0 || index >= optionCount) ||
+      new Set(value).size !== value.length
+    ) return { valid: false };
+    return { valid: true, value: [...value].sort((a, b) => a - b) };
+  }
+
   if (!Number.isInteger(value) || Number(value) < 0 || Number(value) >= optionCount) {
     return { valid: false };
   }
@@ -42,13 +53,20 @@ export function scoreAptitudeAnswers(
   return questions.reduce(
     (result, question) => {
       const answer = answers[question.id];
-      const answered = answer !== null && answer !== undefined && String(answer).trim() !== '';
+      const answered = Array.isArray(answer)
+        ? answer.length > 0
+        : answer !== null && answer !== undefined && String(answer).trim() !== '';
       const correct = question.questionType === 'numeric'
         ? answered &&
           question.answerValue !== undefined &&
           Number.isFinite(Number(answer)) &&
           Math.abs(Number(answer) - question.answerValue) <= (question.tolerance ?? 0)
-        : answer === question.answerIndex;
+        : question.questionType === 'multiple_select'
+          ? Array.isArray(answer) &&
+            Array.isArray(question.answerIndices) &&
+            answer.length === question.answerIndices.length &&
+            answer.every(index => question.answerIndices?.includes(index))
+          : answer === question.answerIndex;
 
       return {
         score: result.score + (correct
