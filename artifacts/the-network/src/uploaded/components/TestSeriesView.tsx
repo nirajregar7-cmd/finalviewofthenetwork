@@ -271,13 +271,13 @@ const fallbackGateTests: PublishedTest[] = [
       };
     }),
   ),
-  ...Array.from({ length: 3 }, (_, index) => {
+  ...Array.from({ length: 10 }, (_, index) => {
     const seriesNumber = String(index + 1).padStart(2, '0');
     return {
       slug: `gate-ee-full-mock-${seriesNumber}`,
       title: `GATE EE Full-Length Practice Mock ${seriesNumber}`,
       subject: 'Full-length mock',
-      description: '65 original GATE-format questions · 180 minutes · 100 marks.',
+      description: '65 original GATE-format questions · 180 minutes · 100 marks. Focuses on General Aptitude, Engineering Mathematics, Network Theory, Digital Circuits, Signals & Systems, and Electrical Machines; it does not cover the full GATE EE syllabus.',
       durationSeconds: 180 * 60,
       maxMarks: 100,
       sourceNote: 'Original practice questions; not copied from PYQs.',
