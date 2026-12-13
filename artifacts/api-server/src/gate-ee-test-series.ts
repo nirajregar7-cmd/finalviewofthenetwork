@@ -214,8 +214,13 @@ const variantQuestionFactories: Record<string, VariantQuestionFactory[]> = {
         ['obsolete', ['Outdated', 'Current', 'Useful', 'Frequent']],
         ['alleviate', ['Reduce', 'Increase', 'Measure', 'Predict']],
         ['ambiguous', ['Unclear', 'Certain', 'Brief', 'Accurate']],
+        ['resilient', ['Robust', 'Fragile', 'Rigid', 'Temporary']],
+        ['scarce', ['Rare', 'Common', 'Plentiful', 'Ordinary']],
+        ['impartial', ['Unbiased', 'Unequal', 'Unclear', 'Uncertain']],
+        ['coherent', ['Logical', 'Confused', 'Incomplete', 'Unrelated']],
+        ['inadvertent', ['Unintentional', 'Deliberate', 'Careful', 'Repeated']],
       ];
-      const [word, options] = vocabularyOptions[v - 1];
+      const [word, options] = vocabularyOptions[(v - 1) % vocabularyOptions.length];
       return mcq(id, `The word closest in meaning to “${word}” is`, options, 0, marks, `${word} means ${options[0].toLowerCase()}.`);
     },
     (id, v, marks) => {
@@ -240,10 +245,10 @@ const variantQuestionFactories: Record<string, VariantQuestionFactory[]> = {
       const answer = Math.round(people * days / workers * 100) / 100;
       return nat(id, `${people} people complete a task in ${days} days. At the same rate, how many days will ${workers} people take?`, answer, marks, 'Work is constant in person-days; divide total person-days by the new workforce.', 0.01);
     },
-    (id, _v, marks) => msq(id, 'For real numbers x and y, which statements must be true?', ['(x + y)² = x² + 2xy + y²', 'x² ≥ 0', 'x² + y² = 0 implies x = y = 0', 'x + y = 0 implies x = y'], [0, 1, 2], marks, 'The first three are identities or non-negativity facts; the final implication is false in general.'),
+    (id, v, marks) => msq(id, `Let u = x + ${v} and w = y − ${v}, where x and y are real. Which statements must be true?`, ['(u + w)² = u² + 2uw + w²', 'u² ≥ 0', 'u² + w² = 0 implies u = w = 0', 'u + w = 0 implies u = w'], [0, 1, 2], marks, 'The first three are identities or non-negativity facts; the final implication is false in general.'),
     (id, v, marks) => {
-      const math = 50 + 2 * v;
-      const physics = 35 + 3 * v;
+      const math = 40 + 2 * v;
+      const physics = 30 + 2 * v;
       const both = 10 + v;
       const neither = 100 - math - physics + both;
       return mcq(id, `In a group, ${math}% study mathematics, ${physics}% study physics and ${both}% study both. What percentage study neither?`, [neither, neither + 5, neither - 5, neither + 10].map(value => `${value}%`), 0, marks, 'Use inclusion-exclusion to find the percentage studying at least one subject, then subtract from 100%.');
@@ -260,9 +265,9 @@ const variantQuestionFactories: Record<string, VariantQuestionFactory[]> = {
       return mcq(id, `Evaluate the determinant of [[${v + 1}, 2], [3, ${v + 2}]].`, [answer - 1, answer, answer + 1, answer + 2].map(String), 1, marks, 'For a 2 by 2 matrix, the determinant is the product of the main diagonal minus the product of the other diagonal.');
     },
     (id, v, marks) => nat(id, `Evaluate the integral of 2x from x = 0 to x = ${v + 2}.`, (v + 2) ** 2, marks, 'An antiderivative is x²; evaluate it at the two limits.', 0),
-    (id, v, marks) => mcq(id, `What is the derivative of e^(${v + 1}x) at x = 0?`, [v + 1, v + 2, 1, 2 * (v + 1)].map(String), 0, marks, 'By the chain rule, the derivative is (v + 1)e^((v + 1)x).'),
+    (id, v, marks) => mcq(id, `What is the derivative of e^(${v + 1}x) at x = 0?`, [v + 1, v + 2, 2 * v + 3, 2 * v + 5].map(String), 0, marks, 'By the chain rule, the derivative is (v + 1)e^((v + 1)x).'),
     (id, v, marks) => mcq(id, `The eigenvalues of the diagonal matrix [[${v + 2}, 0], [0, -${v + 1}]] are`, [`${v + 2} and -${v + 1}`, `${v + 1} and -${v + 2}`, `${2 * v + 3} and 0`, `${v + 2} and ${v + 1}`], 0, marks, 'The eigenvalues of a diagonal matrix are its diagonal entries.'),
-    (id, _v, marks) => msq(id, 'For a real symmetric matrix A, which statements are always true?', ['All eigenvalues are real', 'A is orthogonally diagonalizable', 'All eigenvalues are positive', 'Eigenvectors for distinct eigenvalues are orthogonal'], [0, 1, 3], marks, 'These are consequences of the spectral theorem; positive eigenvalues are not guaranteed.'),
+    (id, v, marks) => msq(id, `For any real symmetric matrix A of order ${v + 1}, which statements are always true?`, ['All eigenvalues are real', 'A is orthogonally diagonalizable', 'All eigenvalues must be positive', 'Eigenvectors for distinct eigenvalues are orthogonal'], [0, 1, 3], marks, 'These are consequences of the spectral theorem; positive eigenvalues are not guaranteed.'),
     (id, v, marks) => nat(id, `The roots of x² − ${2 * v + 3}x + ${(v + 1) * (v + 2)} = 0 are consecutive integers. Enter the smaller root.`, v + 1, marks, 'The polynomial factors as (x − (v + 1))(x − (v + 2)).', 0),
     (id, v, marks) => mcq(id, `A random variable has density f(x) = ${v + 1}x^${v} on 0 ≤ x ≤ 1. Its mean is`, [`${v + 1}/${v + 2}`, `${v}/${v + 1}`, '1/2', '1'], 0, marks, 'The expectation is the integral of x f(x) from 0 to 1, equal to (v + 1)/(v + 2).'),
     (id, v, marks) => nat(id, `Evaluate the integral of e^x from x = 0 to x = ln(${v + 2}).`, v + 1, marks, 'The integral is e^(ln(v + 2)) − 1.', 0),
@@ -281,58 +286,61 @@ const variantQuestionFactories: Record<string, VariantQuestionFactory[]> = {
     (id, v, marks) => nat(id, `A total current of ${3 * (v + 1)} A enters parallel branches of 2 Ω and 4 Ω. Find the current through the 4 Ω branch.`, v + 1, marks, 'Current division gives I4 = Itotal × 2/(2 + 4).', 0),
     (id, v, marks) => nat(id, `A sinusoidal voltage with peak value ${100 + 20 * v} V is applied to a ${10 + 2 * v} Ω resistor. Find the RMS current in amperes.`, 10 / Math.sqrt(2), marks, 'The peak current is Vpeak/R = 10 A; RMS current is the peak divided by √2.', 0.01),
     (id, v, marks) => nat(id, `A series RLC circuit has L = 0.1 H and C = ${100 / ((v + 1) ** 2)} μF. Find its resonant angular frequency in rad/s, to the nearest integer.`, Math.round(1 / Math.sqrt(0.1 * (100 / ((v + 1) ** 2)) * 1e-6)), marks, 'The resonant angular frequency is 1/√(LC).', 0),
-    (id, v, marks) => nat(id, `A 10 V step is applied to an initially uncharged RC circuit. Find the capacitor voltage after two time constants, in volts.`, 10 * (1 - Math.exp(-2)), marks, 'The charging response is V(1 − e^(−t/τ)); here t = 2τ.', 0.02),
-    (id, _v, marks) => msq(id, 'Which statements are valid for lumped electrical networks?', ['Kirchhoff’s current law follows from charge conservation', 'Kirchhoff’s voltage law applies when lumped-circuit assumptions hold', 'Superposition applies to linear circuits', 'Superposition applies to every nonlinear circuit'], [0, 1, 2], marks, 'KCL and KVL follow from conservation under circuit assumptions; superposition requires linearity.'),
-    (id, _v, marks) => mcq(id, 'For a sinusoidal source applied to a pure inductor, the current', ['lags voltage by 90°', 'leads voltage by 90°', 'is in phase with voltage', 'lags voltage by 180°'], 0, marks, 'The inductor impedance is jωL, so current lags voltage by 90°.'),
+    (id, v, marks) => nat(id, `A ${5 * (v + 1)} V step is applied to an initially uncharged RC circuit. Find the capacitor voltage after ${v + 1} time constants, in volts.`, 5 * (v + 1) * (1 - Math.exp(-(v + 1))), marks, 'The charging response is V(1 − e^(−t/τ)); substitute the stated voltage and t/τ.', 0.02),
+    (id, v, marks) => msq(id, `A lumped network has ${v + 2} branches. Which statements are valid?`, ['Kirchhoff’s current law follows from charge conservation', 'Kirchhoff’s voltage law applies when lumped-circuit assumptions hold', 'Superposition applies to linear circuits', 'Superposition applies to every nonlinear circuit'], [0, 1, 2], marks, 'KCL and KVL follow from conservation under circuit assumptions; superposition requires linearity.'),
+    (id, v, marks) => mcq(id, `A sinusoidal source at ${50 * (v + 1)} Hz is applied to a pure inductor. The steady-state current`, ['lags voltage by 90°', 'leads voltage by 90°', 'is in phase with voltage', 'lags voltage by 180°'], 0, marks, 'The inductor impedance is jωL, so current lags voltage by 90° at every nonzero frequency.'),
   ],
   'digital-circuits': [
-    (id, _v, marks) => mcq(id, 'The Boolean expression A + AB simplifies to', ['A', 'B', 'AB', 'A + B'], 0, marks, 'By the absorption law, A + AB = A.'),
+    (id, v, marks) => mcq(id, `The Boolean expression A + AB + A${v}C simplifies to`, ['A', 'B', 'AB', 'A + B'], 0, marks, 'By the absorption law, A + AB + AC = A.'),
     (id, v, marks) => {
       const sum = 8 + v + 3 * v + 2;
       return mcq(id, `Add ${(8 + v).toString(2)}₂ and ${(3 * v + 2).toString(2)}₂.`, [sum - 1, sum, sum + 1, sum + 2].map(value => `${value.toString(2)}₂`), 1, marks, 'Convert the two binary numbers to decimal, add them, and convert the sum back to binary.');
     },
-    (id, _v, marks) => mcq(id, 'The output of a three-input XOR gate is 1 when the number of inputs equal to 1 is', ['even', 'odd', 'exactly one', 'exactly two'], 1, marks, 'Cascaded XOR computes odd parity.'),
-    (id, _v, marks) => mcq(id, 'A positive-edge-triggered D flip-flop has D = 1 just before the active edge. Immediately after that edge, Q is', ['0', '1', 'unchanged', 'undefined'], 1, marks, 'A D flip-flop transfers D to Q on the active clock edge.'),
+    (id, v, marks) => mcq(id, `A ${v + 2}-input XOR gate produces 1 when the number of inputs equal to 1 is`, ['even', 'odd', 'exactly one', 'exactly two'], 1, marks, 'Cascaded XOR computes odd parity, independent of the number of inputs.'),
     (id, v, marks) => {
-      const negative = 9 + v;
+      const input = v % 2;
+      return mcq(id, `A positive-edge-triggered D flip-flop has D = ${input} just before the active edge of a ${v + 1} ms clock. Immediately after that edge, Q is`, ['0', '1', 'unchanged', 'undefined'], input, marks, 'A D flip-flop transfers D to Q on the active clock edge.');
+    },
+    (id, v, marks) => {
+      const negative = 8 + 2 * v;
       const answer = (256 - negative).toString(2).padStart(8, '0');
       return mcq(id, `The 8-bit two’s-complement representation of −${negative} is`, [answer, (answer === '11111111' ? '00000000' : (Number.parseInt(answer, 2) - 1).toString(2).padStart(8, '0')), (negative).toString(2).padStart(8, '0'), `1${negative.toString(2).padStart(7, '0')}`], 0, marks, 'Invert the 8-bit positive representation and add one.');
     },
     (id, v, marks) => nat(id, `How many distinct states are available in a ${v + 3}-bit binary counter?`, 2 ** (v + 3), marks, 'A counter with n state bits has 2ⁿ distinct states.', 0),
-    (id, _v, marks) => msq(id, 'Which statements about a standard reflected Gray-code sequence are true?', ['Adjacent code words differ in one bit', 'The sequence is cyclic with the last and first words differing in one bit', 'It is a weighted positional code', 'It can be generated recursively'], [0, 1, 3], marks, 'Reflected Gray code has unit-distance adjacency, is cyclic, and has a recursive construction.'),
+    (id, v, marks) => msq(id, `A standard reflected Gray-code sequence has ${v + 2} bits. Which statements are true?`, ['Adjacent code words differ in one bit', 'The sequence is cyclic with the last and first words differing in one bit', 'It is a weighted positional code', 'It can be generated recursively'], [0, 1, 3], marks, 'Reflected Gray code has unit-distance adjacency, is cyclic, and has a recursive construction.'),
     (id, v, marks) => mcq(id, `A ${2 ** (v + 2)}-to-1 multiplexer requires how many select inputs?`, [String(v + 1), String(v + 2), String(v + 3), String(2 ** (v + 2))], 1, marks, 'The select-bit count is log₂ of the number of inputs.'),
-    (id, _v, marks) => mcq(id, 'For a NOR-based SR latch, the input combination S = R = 1 is', ['the hold condition', 'the set condition', 'the reset condition', 'the forbidden condition'], 3, marks, 'For an active-high NOR SR latch, S = R = 1 is forbidden.'),
+    (id, v, marks) => mcq(id, `A 4-bit ring counter starts in state 0001 and shifts right, feeding the LSB back to the MSB. What is its state after ${v} active clock pulses?`, ['0001', '1000', '0100', '0010'], v % 4, marks, 'The single 1 rotates one position per clock pulse through the four-bit ring.'),
     (id, v, marks) => nat(id, `A 3.2 MHz clock drives a ${v + 2}-bit ripple counter. Find the frequency at its most significant output in kHz.`, 3200 / (2 ** (v + 2)), marks, 'The most significant stage divides the input clock by 2ⁿ.', 0),
-    (id, _v, marks) => mcq(id, 'A synchronous binary counter differs from a ripple counter because', ['all flip-flops receive the same clock', 'it has no flip-flops', 'its output is analog', 'it cannot count down'], 0, marks, 'All flip-flops in a synchronous counter share the clock; next-state logic controls toggling.'),
+    (id, v, marks) => mcq(id, `A ${v + 2}-bit synchronous binary counter differs from a ripple counter because`, ['all flip-flops receive the same clock', 'it has no flip-flops', 'its output is analog', 'it cannot count down'], 0, marks, 'All flip-flops in a synchronous counter share the clock; next-state logic controls toggling.'),
   ],
   'signals-systems': [
-    (id, _v, marks) => mcq(id, 'For an LTI system, convolution of x(t) with δ(t) produces', ['0', 'x(t)', 'dx(t)/dt', 'x(−t)'], 1, marks, 'The impulse is the identity element for convolution.'),
+    (id, v, marks) => mcq(id, `For an LTI system, convolution of x${v}(t) = cos(${v + 1}t) with δ(t) produces`, ['0', `x${v}(t)`, `dx${v}(t)/dt`, `x${v}(−t)`], 1, marks, 'The impulse is the identity element for convolution.'),
     (id, v, marks) => mcq(id, `The fundamental period of cos(2πt/${v + 1}) is`, [String(v), String(v + 1), String(2 * (v + 1)), String(2 * Math.PI)], 1, marks, 'A sinusoid with angular frequency 2π/(v + 1) has period v + 1.'),
-    (id, v, marks) => mcq(id, `The Laplace transform of e^(−${v + 2}t)u(t) is`, [`1/(s − ${v + 2})`, `1/(s + ${v + 2}), Re(s) > −${v + 2}`, `s/(s + ${v + 2})`, `${v + 2}/(s + ${v + 2})`], 1, marks, 'A right-sided exponential e^(−at)u(t) transforms to 1/(s + a), with Re(s) > −a.'),
+    (id, v, marks) => mcq(id, `The Laplace transform of e^(−${v + 3}t)u(t) is`, [`1/(s − ${v + 3})`, `1/(s + ${v + 3}), Re(s) > −${v + 3}`, `s/(s + ${v + 3})`, `${v + 3}/(s + ${v + 3})`], 1, marks, 'A right-sided exponential e^(−at)u(t) transforms to 1/(s + a), with Re(s) > −a.'),
     (id, v, marks) => mcq(id, `The sequence x[n] = δ[n] + δ[n − ${v + 1}] has how many nonzero samples?`, ['1', '2', String(v + 2), 'infinite'], 1, marks, 'The impulses are nonzero at two distinct sample indices.'),
     (id, v, marks) => nat(id, `A sinusoid has angular frequency 2π(${5 + v}) rad/s. Find its frequency in hertz.`, 5 + v, marks, 'Frequency in hertz is angular frequency divided by 2π.', 0),
     (id, v, marks) => mcq(id, `An LTI system has impulse response h(t) = e^(−${v + 1}t)u(t). It is`, ['causal and BIBO stable', 'causal but not BIBO stable', 'noncausal and stable', 'noncausal and unstable'], 0, marks, 'It is causal and its impulse response has a finite absolute integral.'),
     (id, v, marks) => nat(id, `Find the DC gain of H(s) = ${v + 2}/(s + ${v + 2}).`, 1, marks, 'Evaluate the transfer function at s = 0.', 0),
-    (id, _v, marks) => msq(id, 'Which statements about Fourier transforms are true?', ['Convolution in time corresponds to multiplication in frequency', 'A real signal has a conjugate-symmetric Fourier transform', 'Every finite-energy signal is periodic', 'The Fourier transform of an even real signal is real and even'], [0, 1, 3], marks, 'The first, second, and fourth are standard Fourier properties; finite energy does not imply periodicity.'),
+    (id, v, marks) => msq(id, `For x(t) = exp(−t²/${v + 1}), which statements about Fourier transforms are true?`, ['Convolution in time corresponds to multiplication in frequency', 'A real signal has a conjugate-symmetric Fourier transform', 'Every finite-energy signal is periodic', 'The Fourier transform of an even real signal is real and even'], [0, 1, 3], marks, 'The first, second, and fourth are standard Fourier properties; finite energy does not imply periodicity.'),
     (id, v, marks) => nat(id, `For h(t) = ${v + 1}e^(−${v + 1}t)u(t), find the DC value of its frequency response.`, 1, marks, 'The DC response is the integral of h(t) from zero to infinity, equal to one.', 0),
     (id, v, marks) => nat(id, `An ideal sampler observes a bandlimited signal with highest frequency ${4 + v} kHz. What is its Nyquist rate in kHz?`, 2 * (4 + v), marks, 'The Nyquist rate is twice the highest frequency.', 0),
-    (id, v, marks) => mcq(id, `The discrete-time sinusoid x[n] = cos(πn/${v + 1}) has fundamental period`, [String(v + 1), String(2 * (v + 1)), String(4 * (v + 1)), 'infinite'], 1, marks, 'The smallest positive integer period makes πN/(v + 1) an integer multiple of 2π.'),
+    (id, v, marks) => mcq(id, `The discrete-time sinusoid x[n] = cos(πn/${v + 3}) has fundamental period`, [String(v + 3), String(2 * (v + 3)), String(4 * (v + 3)), 'infinite'], 1, marks, 'The smallest positive integer period makes πN/(v + 3) an integer multiple of 2π.'),
   ],
   'electrical-machines': [
     (id, v, marks) => nat(id, `An ideal transformer has Np:Ns = 1:${v + 2}. If Vp = 100 V, find Vs in volts.`, 100 * (v + 2), marks, 'For an ideal transformer, Vs/Vp = Ns/Np.', 0),
     (id, v, marks) => nat(id, `Find the synchronous speed in rpm of a ${2 * (v + 1)}-pole machine supplied at 50 Hz.`, 3000 / (v + 1), marks, 'Synchronous speed is Ns = 120f/P.', 0),
     (id, v, marks) => nat(id, `A 50 Hz induction motor has synchronous speed 1500 rpm and rotor speed ${1500 - 30 * (v + 1)} rpm. Find the slip in percent.`, 2 * (v + 1), marks, 'Slip is (Ns − Nr)/Ns × 100%.', 0),
     (id, v, marks) => nat(id, `A 50 Hz induction motor operates at ${(2 * v)}% slip. Find the rotor frequency in hertz.`, v, marks, 'Rotor frequency equals slip multiplied by the supply frequency.', 0),
-    (id, _v, marks) => mcq(id, 'The principal components of transformer core loss are', ['hysteresis and eddy-current losses', 'copper and friction losses', 'windage and stray-load losses', 'dielectric and brush losses'], 0, marks, 'Alternating core flux produces hysteresis and eddy-current losses.'),
+    (id, v, marks) => mcq(id, `At ${100 + 20 * v} V and ${50 + 5 * v} Hz, the principal components of transformer core loss are`, ['hysteresis and eddy-current losses', 'copper and friction losses', 'windage and stray-load losses', 'dielectric and brush losses'], 0, marks, 'Alternating core flux produces hysteresis and eddy-current losses.'),
     (id, v, marks) => {
       const answer = Math.round(Math.sqrt(3) * 400 * (5 * (v + 1)) * 0.8 / 10) / 100;
       return nat(id, `A balanced three-phase load draws ${5 * (v + 1)} A from a 400 V line at 0.8 power factor. Find its real power in kW.`, answer, marks, 'Real power is √3 times line voltage, line current, and power factor.', 0.01);
     },
     (id, v, marks) => nat(id, `An induction motor has slip ${v}/10 and air-gap power ${100 * (v + 1)} W. Find the rotor copper loss in watts.`, 10 * v * (v + 1), marks, 'Rotor copper loss equals slip multiplied by air-gap power.', 0),
-    (id, _v, marks) => msq(id, 'Which statements about a conventional transformer are true?', ['It transfers power by mutual induction', 'Core loss is approximately constant at fixed voltage and frequency', 'It can change frequency', 'Copper loss varies approximately with current squared'], [0, 1, 3], marks, 'A transformer transfers power magnetically; frequency is unchanged, and copper loss varies as I²R.'),
-    (id, _v, marks) => mcq(id, 'A DC shunt motor starter is used mainly because', ['armature resistance is small and starting current can be excessive', 'the field winding has zero resistance', 'the motor cannot develop starting torque', 'it changes the supply frequency'], 0, marks, 'At standstill, back EMF is zero; the small armature resistance would otherwise allow a large current.'),
+    (id, v, marks) => msq(id, `Which statements about a ${10 * (v + 1)} kVA conventional transformer are true?`, ['It transfers power by mutual induction', 'Core loss is approximately constant at fixed voltage and frequency', 'It can change frequency', 'Copper loss varies approximately with current squared'], [0, 1, 3], marks, 'A transformer transfers power magnetically; frequency is unchanged, and copper loss varies as I²R.'),
+    (id, v, marks) => mcq(id, `A ${v + 1} kW DC shunt motor starter is used mainly because`, ['armature resistance is small and starting current can be excessive', 'the field winding has zero resistance', 'the motor cannot develop starting torque', 'it changes the supply frequency'], 0, marks, 'At standstill, back EMF is zero; the small armature resistance would otherwise allow a large current.'),
     (id, v, marks) => nat(id, `A transformer has a primary-to-secondary turns ratio of ${v + 2}:1 and a ${5 * (v + 1)} Ω secondary load. Find the load resistance referred to the primary in ohms.`, (v + 2) ** 2 * 5 * (v + 1), marks, 'Impedance is reflected by the square of the turns ratio.', 0),
-    (id, _v, marks) => msq(id, 'Which conditions are desirable before connecting transformers in parallel?', ['Same polarity', 'Compatible voltage ratios and tap settings', 'Compatible phase sequence for three-phase units', 'Different frequency ratings'], [0, 1, 2], marks, 'Correct polarity, voltage ratio, phase sequence, and frequency rating are required.'),
+    (id, v, marks) => msq(id, `Two ${10 * (v + 1)} kVA transformers are proposed for parallel operation. Which conditions are desirable?`, ['Same polarity', 'Compatible voltage ratios and tap settings', 'Compatible phase sequence for three-phase units', 'Different frequency ratings'], [0, 1, 2], marks, 'Correct polarity, voltage ratio, phase sequence, and frequency rating are required.'),
     (id, v, marks) => mcq(id, `At ${3000 / (v + 1)} rpm, a ${2 * (v + 1)}-pole, 50 Hz induction motor is at synchronous speed. Its electromagnetic torque is ideally`, ['zero', 'maximum', 'equal to rated torque', 'infinite'], 0, marks, 'At synchronous speed, slip is zero, so an induction motor has no induced rotor current and no torque.'),
   ],
 };
@@ -383,7 +391,7 @@ const baseFullMock: GateTestSeed = {
   id: 'gate-ee-full-mock-test-01',
   slug: 'gate-ee-full-mock-01',
   title: 'GATE EE Full-Length Practice Mock 01',
-  description: '65 original GATE-format questions · 180 minutes · 100 marks. Includes General Aptitude, Engineering Mathematics and Electrical Engineering topics.',
+  description: '65 original GATE-format questions · 180 minutes · 100 marks. Focuses on General Aptitude, Engineering Mathematics, Network Theory, Digital Circuits, Signals & Systems, and Electrical Machines; it does not cover the full GATE EE syllabus.',
   durationSeconds: 180 * 60,
   maxMarks: 100,
   questions: allQuestions,
@@ -407,7 +415,7 @@ function buildVariantFullMock(setNumber: number): GateTestSeed {
     id: `gate-ee-full-mock-test-${String(setNumber).padStart(2, '0')}`,
     slug: `gate-ee-full-mock-${String(setNumber).padStart(2, '0')}`,
     title: `GATE EE Full-Length Practice Mock ${String(setNumber).padStart(2, '0')}`,
-    description: '65 original GATE-format questions · 180 minutes · 100 marks. Includes General Aptitude, Engineering Mathematics and Electrical Engineering topics.',
+    description: '65 original GATE-format questions · 180 minutes · 100 marks. Focuses on General Aptitude, Engineering Mathematics, Network Theory, Digital Circuits, Signals & Systems, and Electrical Machines; it does not cover the full GATE EE syllabus.',
     durationSeconds: 180 * 60,
     maxMarks,
     questions,
@@ -415,7 +423,7 @@ function buildVariantFullMock(setNumber: number): GateTestSeed {
   };
 }
 
-const fullMocks = [baseFullMock, buildVariantFullMock(2), buildVariantFullMock(3)];
+const fullMocks = [baseFullMock, ...Array.from({ length: 9 }, (_, index) => buildVariantFullMock(index + 2))];
 
 const practiceTestSubjects = [
   ...questionsForPractice.map(test => [test.slug, test.subject] as const),
@@ -455,8 +463,8 @@ export function buildGateEeTestSeries(): GateTestSeed[] {
   }));
 
   const tests = [...practiceTests, ...additionalPracticeTests, ...fullMocks];
-  if (tests.length !== 33 || new Set(tests.map(test => test.slug)).size !== tests.length) {
-    throw new Error('GATE EE series must contain 30 unique subject tests and 3 unique full mocks.');
+  if (tests.length !== 40 || new Set(tests.map(test => test.slug)).size !== tests.length) {
+    throw new Error('GATE EE series must contain 30 unique subject tests and 10 unique full mocks.');
   }
   for (const test of tests) {
     const questionIds = new Set(test.questions.map(question => question.id));

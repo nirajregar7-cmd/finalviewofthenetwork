@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildGateEeTestSeries, GATE_EE_TEST_SLUGS, GATE_EE_TEST_SUBJECTS } from './gate-ee-test-series.ts';
 
-test('GATE EE catalog contains five practice sets per subject and three complete mocks', () => {
+test('GATE EE catalog contains five practice sets per subject and ten complete mocks', () => {
   const tests = buildGateEeTestSeries();
   const mocks = tests.filter((exam) => exam.slug.startsWith('gate-ee-full-mock-'));
 
-  assert.equal(tests.length, 33);
+  assert.equal(tests.length, 40);
   assert.equal(GATE_EE_TEST_SLUGS.length, tests.length);
   assert.equal(tests.filter((exam) => !exam.slug.startsWith('gate-ee-full-mock-')).length, 30);
-  assert.equal(mocks.length, 3);
+  assert.equal(mocks.length, 10);
   for (const mock of mocks) {
     assert.equal(mock.questions.length, 65);
     assert.equal(mock.durationSeconds, 180 * 60);
@@ -40,6 +40,13 @@ test('GATE EE catalog contains five practice sets per subject and three complete
       'gate-ee-full-mock-01',
       'gate-ee-full-mock-02',
       'gate-ee-full-mock-03',
+      'gate-ee-full-mock-04',
+      'gate-ee-full-mock-05',
+      'gate-ee-full-mock-06',
+      'gate-ee-full-mock-07',
+      'gate-ee-full-mock-08',
+      'gate-ee-full-mock-09',
+      'gate-ee-full-mock-10',
       'gate-ee-general-aptitude-01',
       'gate-ee-general-aptitude-02',
       'gate-ee-general-aptitude-03',
@@ -83,6 +90,10 @@ test('GATE practice questions use unique IDs and exercise MCQ, MSQ, and NAT form
       }
     }
   }
+  const mockPrompts = tests
+    .filter((exam) => exam.slug.startsWith('gate-ee-full-mock-'))
+    .flatMap((exam) => exam.questions.map((question) => question.prompt));
+  assert.equal(new Set(mockPrompts).size, 650);
   assert.notDeepEqual(
     tests.find((exam) => exam.slug === 'gate-ee-network-theory-01').questions.map((question) => question.prompt),
     tests.find((exam) => exam.slug === 'gate-ee-network-theory-02').questions.map((question) => question.prompt),
